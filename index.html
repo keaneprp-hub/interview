@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michelin — Automation Engineer Interview Prep (100 Q)</title>
+<style>
+  :root {
+    --michelin-yellow: #FFD700;
+    --michelin-dark: #1a1a2e;
+    --michelin-blue: #16213e;
+    --michelin-accent: #0f3460;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --neutral: #3498db;
+    --text-light: #ecf0f1;
+    --card-bg: #1e2a45;
+    --border: #2c3e6a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--michelin-dark);
+    color: var(--text-light);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--michelin-accent), var(--michelin-blue));
+    border-bottom: 3px solid var(--michelin-yellow);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 { font-size: 1.15rem; font-weight: 700; }
+  .header h1 span { color: var(--michelin-yellow); }
+  .header-right { display: flex; gap: 16px; align-items: center; }
+  .badge {
+    background: var(--michelin-yellow);
+    color: #000;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .timer-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 70px;
+    text-align: center;
+    transition: background 0.3s;
+  }
+  .timer-box.warning { background: rgba(231,76,60,0.35); border-color: var(--wrong); }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* START SCREEN */
+  .start-screen {
+    max-width: 680px;
+    margin: 48px auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .start-screen h2 {
+    font-size: 2rem;
+    color: var(--michelin-yellow);
+    margin-bottom: 10px;
+  }
+  .start-screen p { color: #a0aec0; margin-bottom: 28px; line-height: 1.6; }
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .lang-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+  .lang-card .icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .lang-card .name { font-size: 0.8rem; font-weight: 700; color: var(--michelin-yellow); }
+  .lang-card .full { font-size: 0.7rem; color: #718096; margin-top: 2px; }
+
+  .mode-selector {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-light);
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover, .mode-btn.selected {
+    border-color: var(--michelin-yellow);
+    color: var(--michelin-yellow);
+    background: rgba(255,215,0,0.08);
+  }
+
+  .start-btn {
+    background: var(--michelin-yellow);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 40px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,215,0,0.3); }
+
+  /* QUIZ SCREEN */
+  .quiz-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--michelin-yellow);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .progress-label { font-size: 0.8rem; color: #718096; white-space: nowrap; }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 18px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .q-cat {
+    background: rgba(255,215,0,0.15);
+    color: var(--michelin-yellow);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .q-diff {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .q-diff.easy { background: rgba(46,204,113,0.15); color: var(--correct); }
+  .q-diff.medium { background: rgba(241,196,15,0.15); color: #f1c40f; }
+  .q-diff.hard { background: rgba(231,76,60,0.15); color: var(--wrong); }
+
+  .q-number { color: #4a6fa5; font-size: 0.8rem; margin-left: auto; }
+
+  .question-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    font-weight: 500;
+  }
+  .question-text code {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 0.92em;
+    color: #81e6d9;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .option:hover:not(.disabled) {
+    border-color: var(--neutral);
+    background: rgba(52,152,219,0.1);
+  }
+  .option.selected { border-color: var(--neutral); background: rgba(52,152,219,0.15); }
+  .option.correct  { border-color: var(--correct); background: rgba(46,204,113,0.12); }
+  .option.wrong    { border-color: var(--wrong); background: rgba(231,76,60,0.12); }
+  .option.disabled { cursor: default; }
+  .option-letter {
+    background: var(--border);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #718096;
+    transition: all 0.2s;
+  }
+  .option.selected .option-letter { background: var(--neutral); color: #fff; }
+  .option.correct .option-letter  { background: var(--correct); color: #fff; }
+  .option.wrong .option-letter    { background: var(--wrong); color: #fff; }
+
+  /* EXPLANATION */
+  .explanation {
+    margin-top: 18px;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--michelin-yellow);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #a0aec0;
+    display: none;
+  }
+  .explanation.visible { display: block; animation: fadeIn 0.3s; }
+  .explanation strong { color: var(--text-light); }
+  .explanation code {
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'Cascadia Code', monospace;
+    font-size: 0.88em;
+    color: #81e6d9;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+  .ctrl-btn {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-light);
+    padding: 10px 22px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ctrl-btn:hover { border-color: #718096; }
+  .ctrl-btn.primary {
+    background: var(--michelin-yellow);
+    border-color: var(--michelin-yellow);
+    color: #000;
+  }
+  .ctrl-btn.primary:hover { opacity: 0.9; }
+  .ctrl-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* SCORE PILL */
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+  }
+  .score-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .score-pill .dot.green { background: var(--correct); }
+  .score-pill .dot.red   { background: var(--wrong); }
+
+  /* RESULTS SCREEN */
+  .results-screen {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .results-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 6px solid var(--michelin-yellow);
+    position: relative;
+  }
+  .results-circle .big-num { font-size: 2.8rem; font-weight: 900; color: var(--michelin-yellow); line-height: 1; }
+  .results-circle .sub    { font-size: 0.8rem; color: #718096; }
+  .grade-msg { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+  .grade-sub { color: #718096; margin-bottom: 30px; font-size: 0.9rem; line-height: 1.5; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .stat-box .val { font-size: 1.5rem; font-weight: 800; }
+  .stat-box .lbl { font-size: 0.72rem; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .stat-box.good .val { color: var(--correct); }
+  .stat-box.bad  .val { color: var(--wrong); }
+  .stat-box.info .val { color: var(--neutral); }
+
+  .cat-breakdown {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .cat-breakdown h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; color: #718096; margin-bottom: 14px; }
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cat-row .name { font-size: 0.82rem; min-width: 120px; }
+  .cat-row .bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .cat-row .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .cat-row .pct { font-size: 0.78rem; color: #718096; min-width: 36px; text-align: right; }
+
+  .review-list {
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .review-list h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; color: #718096; margin-bottom: 14px; }
+  .review-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--wrong);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+  }
+  .review-item.correct { border-left-color: var(--correct); }
+  .review-item .ri-q { font-weight: 600; margin-bottom: 6px; color: var(--text-light); }
+  .review-item .ri-a { color: #a0aec0; }
+  .review-item .ri-correct { color: var(--correct); font-size: 0.78rem; margin-top: 4px; }
+
+  .results-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex;
+    gap: 0;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 auto 28px;
+    max-width: 420px;
+  }
+  .section-tab {
+    flex: 1;
+    padding: 11px 18px;
+    background: transparent;
+    border: none;
+    color: #718096;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s;
+    letter-spacing: 0.3px;
+  }
+  .section-tab:first-child { border-right: 2px solid var(--border); }
+  .section-tab.active {
+    background: var(--michelin-yellow);
+    color: #000;
+  }
+  .section-tab:not(.active):hover { background: rgba(255,255,255,0.05); color: var(--text-light); }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .topic-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .topic-card .icon  { font-size: 1.7rem; margin-bottom: 6px; }
+  .topic-card .name  { font-size: 0.78rem; font-weight: 700; color: var(--michelin-yellow); }
+  .topic-card .full  { font-size: 0.68rem; color: #718096; margin-top: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 520px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .header h1 { font-size: 0.9rem; }
+    .question-text { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🏭 <span>Michelin</span> — Automation Engineer Interview Prep</h1>
+  <div class="header-right">
+    <div class="badge">100 Questions</div>
+    <div class="timer-box" id="timerBox" style="display:none">00:00</div>
+    <div class="score-pill" id="scorePill" style="display:none">
+      <span class="dot green"></span><span id="scoreCorrect">0</span>
+      <span style="color:#4a6fa5">|</span>
+      <span class="dot red"></span><span id="scoreWrong">0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ START SCREEN ============ -->
+<div class="screen active" id="startScreen">
+  <div class="start-screen">
+    <h2>Michelin Interview Prep</h2>
+    <p>Two complete quiz banks covering your <strong style="color:var(--michelin-yellow)">Automation Design &amp; Project Engineer</strong> technical interview at Michelin — 100 questions total.</p>
+
+    <!-- Section Tabs -->
+    <div class="section-tabs">
+      <button class="section-tab active" id="tabPLC" onclick="switchSection('plc')">🔌 PLC Languages (50 Q)</button>
+      <button class="section-tab" id="tabInterview" onclick="switchSection('interview')">🏭 Interview Prep (50 Q)</button>
+    </div>
+
+    <!-- PLC Panel -->
+    <div class="panel active" id="panelPLC">
+      <div class="lang-grid">
+        <div class="lang-card"><div class="icon">📊</div><div class="name">LD</div><div class="full">Ladder Diagram</div></div>
+        <div class="lang-card"><div class="icon">🔷</div><div class="name">FBD</div><div class="full">Function Block Diagram</div></div>
+        <div class="lang-card"><div class="icon">📝</div><div class="name">ST</div><div class="full">Structured Text</div></div>
+        <div class="lang-card"><div class="icon">📋</div><div class="name">IL</div><div class="full">Instruction List</div></div>
+        <div class="lang-card"><div class="icon">🔄</div><div class="name">SFC</div><div class="full">Seq. Function Chart</div></div>
+      </div>
+      <p style="font-size:0.85rem; color:#718096; margin-bottom:16px;">Filter by language:</p>
+      <div class="mode-selector">
+        <button class="mode-btn selected" id="modeAll"     onclick="selectMode('all')">All (50 Q)</button>
+        <button class="mode-btn" id="modeLD"               onclick="selectMode('LD')">Ladder Diagram</button>
+        <button class="mode-btn" id="modeFBD"              onclick="selectMode('FBD')">Function Block</button>
+        <button class="mode-btn" id="modeST"               onclick="selectMode('ST')">Structured Text</button>
+        <button class="mode-btn" id="modeSFC"              onclick="selectMode('SFC')">SFC</button>
+        <button class="mode-btn" id="modeGeneral"          onclick="selectMode('General')">PLC Fundamentals</button>
+      </div>
+    </div>
+
+    <!-- Interview Panel -->
+    <div class="panel" id="panelInterview">
+      <div class="topic-grid">
+        <div class="topic-card"><div class="icon">⚡</div><div class="name">VFD</div><div class="full">Variable Freq. Drives</div></div>
+        <div class="topic-card"><div class="icon">🛡️</div><div class="name">Safety</div><div class="full">Functional Safety</div></div>
+        <div class="topic-card"><div class="icon">🖥️</div><div class="name">HMI/SCADA</div><div class="full">Visualization</div></div>
+        <div class="topic-card"><div class="icon">🤖</div><div class="name">Robotics</div><div class="full">Industrial Robots</div></div>
+        <div class="topic-card"><div class="icon">📋</div><div class="name">Project Eng.</div><div class="full">FAT/SAT/Commissioning</div></div>
+        <div class="topic-card"><div class="icon">📡</div><div class="name">Instruments</div><div class="full">Sensors &amp; Signals</div></div>
+        <div class="topic-card"><div class="icon">🌐</div><div class="name">Networks</div><div class="full">Industrial Comms</div></div>
+        <div class="topic-card"><div class="icon">🏭</div><div class="name">Industry 4.0</div><div class="full">IIoT / MES / Digital Twin</div></div>
+      </div>
+      <p style="font-size:0.85rem; color:#718096; margin-bottom:16px;">Filter by topic:</p>
+      <div class="mode-selector">
+        <button class="mode-btn selected" id="modeIAll"   onclick="selectMode('iall')">All (50 Q)</button>
+        <button class="mode-btn" id="modeVFD"             onclick="selectMode('VFD')">VFD &amp; Drives</button>
+        <button class="mode-btn" id="modeSafety"          onclick="selectMode('Safety')">Functional Safety</button>
+        <button class="mode-btn" id="modeHMI"             onclick="selectMode('HMI_SCADA')">HMI / SCADA</button>
+        <button class="mode-btn" id="modeRobotics"        onclick="selectMode('Robotics')">Robotics</button>
+        <button class="mode-btn" id="modeProject"         onclick="selectMode('Project')">Project Eng.</button>
+        <button class="mode-btn" id="modeInstruments"     onclick="selectMode('Instruments')">Instruments</button>
+        <button class="mode-btn" id="modeNetworks"        onclick="selectMode('Networks')">Networks</button>
+        <button class="mode-btn" id="modeInd40"           onclick="selectMode('Industry40')">Industry 4.0</button>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+</div>
+
+<!-- ============ QUIZ SCREEN ============ -->
+<div class="screen" id="quizScreen">
+  <div class="quiz-wrapper">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">0 / 0</span>
+    </div>
+    <div id="questionArea"></div>
+    <div class="controls">
+      <button class="ctrl-btn" onclick="skipQuestion()" id="skipBtn">Skip</button>
+      <button class="ctrl-btn primary" onclick="nextQuestion()" id="nextBtn" disabled>Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULTS SCREEN ============ -->
+<div class="screen" id="resultsScreen">
+  <div class="results-screen">
+    <div class="results-circle">
+      <div class="big-num" id="finalPct">0%</div>
+      <div class="sub" id="finalScore">0/0</div>
+    </div>
+    <div class="grade-msg" id="gradeMsg"></div>
+    <div class="grade-sub" id="gradeSub"></div>
+    <div class="stats-grid">
+      <div class="stat-box good"><div class="val" id="statCorrect">0</div><div class="lbl">Correct</div></div>
+      <div class="stat-box bad"><div class="val" id="statWrong">0</div><div class="lbl">Incorrect</div></div>
+      <div class="stat-box info"><div class="val" id="statTime">0s</div><div class="lbl">Total Time</div></div>
+    </div>
+    <div class="cat-breakdown" id="catBreakdown"></div>
+    <div class="review-list" id="reviewList"></div>
+    <div class="results-btns">
+      <button class="ctrl-btn primary" onclick="restartQuiz()">Retry Same Mode</button>
+      <button class="ctrl-btn" onclick="goHome()">Back to Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  QUESTION BANK  (50 questions)
+// ============================================================
+const ALL_QUESTIONS = [
+
+  // ─── LADDER DIAGRAM ───────────────────────────────────────
+  {
+    cat: "LD", diff: "easy",
+    q: "In Ladder Diagram, a <strong>Normally Open (NO)</strong> contact passes power when the referenced variable is:",
+    opts: ["FALSE (0)", "TRUE (1)", "Always passing", "Depends on the rung"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A Normally Open contact closes (passes power) when its associated coil or variable is energized (TRUE/1). If the variable is FALSE, the contact is open — no power flows. This mirrors an electrical N.O. switch."
+  },
+  {
+    cat: "LD", diff: "easy",
+    q: "A <strong>Normally Closed (NC)</strong> contact in a ladder rung behaves like:",
+    opts: ["A push-button that must be held", "An always-on power rail", "A switch that passes power when its variable is FALSE", "A coil that latches the output"],
+    ans: 2,
+    exp: "<strong>Correct.</strong> An NC contact passes power when its referenced variable is FALSE (0). When the variable becomes TRUE, the NC contact opens and blocks power flow — opposite of NO."
+  },
+  {
+    cat: "LD", diff: "easy",
+    q: "In a Ladder Diagram, what does an <strong>Output Coil ( —( )— )</strong> do?",
+    opts: ["It reads a sensor value", "It assigns the rung's power-flow result (TRUE/FALSE) to a variable", "It latches a bit permanently", "It calls a subroutine"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> An output coil writes the power-flow state of the rung to the associated variable. If power flows through all contacts to the coil, the variable is set TRUE; otherwise FALSE. It is re-evaluated every scan cycle."
+  },
+  {
+    cat: "LD", diff: "medium",
+    q: "Which rung logic implements a <strong>self-latching (seal-in) circuit</strong> in Ladder Diagram?",
+    opts: [
+      "A single NO contact driving an output coil",
+      "An NC contact in series with a coil",
+      "A NO start contact in parallel with the output coil's own NO contact, in series with a NC stop contact",
+      "Two coils connected in series"
+    ],
+    ans: 2,
+    exp: "<strong>Correct.</strong> The classic industrial latch (seal-in): the START button (NO) is in parallel with the output coil bit (NO), so once energized the coil holds itself ON. The STOP button (NC) in series breaks the circuit. This is the Motor Start/Stop pattern used everywhere in industry."
+  },
+  {
+    cat: "LD", diff: "medium",
+    q: "A <strong>Set (S) coil</strong> differs from a standard output coil because:",
+    opts: [
+      "It can only be used on analog variables",
+      "It latches the variable to TRUE and keeps it TRUE even when the rung goes FALSE",
+      "It momentarily pulses the variable for one scan",
+      "It automatically resets after a timer expires"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A Set (latch) coil sets the output bit to 1 when the rung condition is TRUE, and the bit <em>stays</em> 1 even when the rung returns FALSE. You need a matching Reset (R) coil to clear it. Useful for alarms and interlocks."
+  },
+  {
+    cat: "LD", diff: "medium",
+    q: "What is the purpose of the <strong>TON (Timer On-Delay)</strong> function block in a Ladder Diagram?",
+    opts: [
+      "It turns ON an output immediately but turns it OFF after a preset time",
+      "It turns ON an output only after the input has been TRUE continuously for the preset time (PT)",
+      "It counts rising edges on the input",
+      "It generates a pulse every preset interval"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> TON starts counting when its IN input goes TRUE. The output Q becomes TRUE only when the elapsed time (ET) reaches the preset time (PT). If IN goes FALSE before PT, the timer resets. This is the most common timer in industrial automation."
+  },
+  {
+    cat: "LD", diff: "medium",
+    q: "The <strong>TOF (Timer Off-Delay)</strong> block: when does output Q go FALSE?",
+    opts: [
+      "Immediately when IN goes FALSE",
+      "After PT elapses since IN went FALSE",
+      "After PT elapses since IN went TRUE",
+      "Only when a RESET input is triggered"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> TOF: Q goes TRUE immediately when IN goes TRUE. When IN goes FALSE, Q stays TRUE and the timer counts. After PT elapses, Q finally goes FALSE. Used for motor run-on cooling periods, conveyor delayed stops, etc."
+  },
+  {
+    cat: "LD", diff: "hard",
+    q: "In Ladder Diagram, what is the difference between a <strong>Positive Edge Detect (P)</strong> contact and a standard NO contact?",
+    opts: [
+      "A P contact only passes power if the variable has been TRUE for more than one scan",
+      "A P contact passes power for exactly one scan cycle on the rising edge (FALSE→TRUE transition)",
+      "A P contact inverts the signal",
+      "There is no difference — they work identically"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A Positive Edge Detect (P) contact produces a one-scan pulse on the rising edge. Unlike a standard NO contact (which passes power as long as the bit is TRUE), the P contact fires only during the scan in which the transition FALSE→TRUE occurred. Essential for triggering single actions like incrementing a counter."
+  },
+  {
+    cat: "LD", diff: "hard",
+    q: "A <strong>CTU (Count Up)</strong> counter block in a ladder rung: which statement is correct?",
+    opts: [
+      "CV increments on every PLC scan while CU is TRUE",
+      "CV increments once per rising edge on the CU input",
+      "CV increments when the RESET input is TRUE",
+      "CV automatically resets when it reaches PV"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> CTU counts on the rising edge (FALSE→TRUE) of the CU input — one count per edge, not per scan. Output Q becomes TRUE when CV ≥ PV (preset value). The R (reset) input resets CV to 0. This prevents false counting if CU stays TRUE across multiple scans."
+  },
+  {
+    cat: "LD", diff: "hard",
+    q: "In a PLC <strong>scan cycle</strong>, what is the correct order of operations?",
+    opts: [
+      "Execute logic → Read inputs → Write outputs → Service communications",
+      "Read inputs → Execute logic → Write outputs → Service communications",
+      "Write outputs → Read inputs → Execute logic",
+      "Execute logic → Write outputs → Read inputs"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The standard PLC scan cycle: 1) Read all physical input states into the input image table, 2) Execute the user program (ladder, FBD, ST…) using the image table, 3) Write output image table results to physical outputs, 4) Service communications/housekeeping. This fixed order ensures consistent data per scan."
+  },
+
+  // ─── FUNCTION BLOCK DIAGRAM ───────────────────────────────
+  {
+    cat: "FBD", diff: "easy",
+    q: "In Function Block Diagram (FBD), data flows between blocks via:",
+    opts: ["Sequential instruction steps", "Connecting lines called <em>signal flows</em> or wires linking outputs to inputs", "Text-based variable assignments", "Coils and contacts"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> FBD is a graphical language where function blocks (rectangles) are connected by lines. An output pin of one block connects to an input pin of another, representing data flow. Execution order follows data dependencies."
+  },
+  {
+    cat: "FBD", diff: "easy",
+    q: "Which IEC 61131-3 language is FBD most similar to?",
+    opts: ["Ladder Diagram", "Structured Text", "Electronic circuit / signal-flow diagrams", "Assembly language"],
+    ans: 2,
+    exp: "<strong>Correct.</strong> FBD resembles electronic signal-flow diagrams or dataflow schematics. Engineers from electronics and control backgrounds find it intuitive. Each block is a function (AND, OR, arithmetic, PID controller, etc.) with defined inputs and outputs."
+  },
+  {
+    cat: "FBD", diff: "medium",
+    q: "A <strong>Function Block (FB)</strong> differs from a plain <strong>Function (FUN)</strong> in IEC 61131-3 because:",
+    opts: [
+      "Functions can only handle BOOL data; function blocks handle any type",
+      "A function block has persistent internal state (memory) between calls; a function does not",
+      "Function blocks are only used in FBD; functions only in ST",
+      "There is no difference — the terms are interchangeable"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Function Blocks retain their internal state between invocations (like a C++ object with member variables). TON, CTU, PID are function blocks — they need to remember elapsed time or count between scans. Plain Functions have no static state; given the same inputs, they always return the same output."
+  },
+  {
+    cat: "FBD", diff: "medium",
+    q: "In FBD, what happens when you connect the Q output of a <strong>TON</strong> block to the EN input of an <strong>ADD</strong> block?",
+    opts: [
+      "The ADD block executes continuously regardless of the timer",
+      "The ADD block only executes when the timer has completed (Q = TRUE), creating a timed arithmetic operation",
+      "The timer resets every time the ADD block runs",
+      "A compile error — different data types cannot be connected"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Connecting a BOOL output (Q of TON) to the EN (enable) input of a function block means the downstream block only executes when EN = TRUE. This is a standard FBD pattern for conditional execution — the ADD runs only after the on-delay timer completes."
+  },
+  {
+    cat: "FBD", diff: "medium",
+    q: "The <strong>SR (Set-Reset) flip-flop</strong> function block in FBD: if both S1 and R inputs are TRUE simultaneously, the output Q1 is:",
+    opts: ["Undefined / implementation-specific", "Always TRUE (Set dominates)", "Always FALSE (Reset dominates)", "Toggles on each scan"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Per IEC 61131-3, the SR flip-flop is <em>Set-dominant</em>: if both S1 and R are TRUE at the same time, Q1 = TRUE. The complementary RS flip-flop is Reset-dominant. Choosing between SR and RS matters for safety interlocks — know which input has priority."
+  },
+  {
+    cat: "FBD", diff: "medium",
+    q: "Which best describes a <strong>PID controller</strong> function block in industrial automation?",
+    opts: [
+      "It performs Boolean logic on process interlocks",
+      "It calculates a corrective output based on the error between a setpoint and a process variable, using proportional, integral, and derivative terms",
+      "It sequences discrete steps like SFC",
+      "It reads encoder pulses and converts them to speed values"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> PID = Proportional + Integral + Derivative. The controller computes: Output = Kp·e + Ki·∫e dt + Kd·(de/dt), where e = setpoint − process variable. It is the workhorse of closed-loop process control (temperature, pressure, speed). Common at Michelin for process regulation."
+  },
+  {
+    cat: "FBD", diff: "hard",
+    q: "In FBD, the concept of <strong>ENO (Enable Output)</strong> is used to:",
+    opts: [
+      "Provide a BOOL output that is TRUE if the function block executed without error, allowing conditional chaining",
+      "Set the priority of function block execution",
+      "Enable high-speed interrupt scanning",
+      "Connect the block to an external OPC-UA server"
+    ],
+    ans: 0,
+    exp: "<strong>Correct.</strong> ENO is an error/execution propagation signal. If a block executes successfully, ENO = TRUE. You can chain ENO of one block to EN of the next, so the chain stops at the first error. This is the FBD equivalent of structured error handling."
+  },
+  {
+    cat: "FBD", diff: "hard",
+    q: "When instantiating a Function Block (e.g., <code>myTimer : TON</code>), why is the instance name important?",
+    opts: [
+      "It determines the memory address of the physical output",
+      "Each instance has its own independent state — two instances of TON count independently with separate ET values",
+      "The instance name sets the timer preset value",
+      "Instance names are only required in Structured Text, not FBD"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Function block instances hold their own state variables. If you declare <code>timer1 : TON</code> and <code>timer2 : TON</code>, they are completely independent — timer1.ET and timer2.ET are separate. This is why you must instantiate FBs, not just call them like functions."
+  },
+
+  // ─── STRUCTURED TEXT ──────────────────────────────────────
+  {
+    cat: "ST", diff: "easy",
+    q: "Which high-level programming language is Structured Text (ST) syntax most similar to?",
+    opts: ["Assembly language", "Pascal / Ada", "HTML", "VHDL"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ST syntax is heavily inspired by Pascal (and later Ada/C influences). It uses <code>:=</code> for assignment, <code>BEGIN/END</code> blocks, <code>IF/THEN/ELSIF/END_IF</code>, etc. Engineers familiar with Pascal, Delphi, or modern high-level languages adapt quickly."
+  },
+  {
+    cat: "ST", diff: "easy",
+    q: "What does the following ST code do?<br><br><code>Counter := Counter + 1;</code>",
+    opts: [
+      "Declares a new variable called Counter",
+      "Compares Counter to Counter + 1",
+      "Increments the variable Counter by 1 each time this line is executed",
+      "Resets Counter to 1"
+    ],
+    ans: 2,
+    exp: "<strong>Correct.</strong> In ST, <code>:=</code> is the assignment operator (not equality comparison). This statement reads Counter's current value, adds 1, and stores the result back into Counter — executed once per scan cycle unless inside a conditional."
+  },
+  {
+    cat: "ST", diff: "easy",
+    q: "Which ST construct executes a block of code only while a condition is TRUE, re-evaluating each iteration?",
+    opts: ["FOR...TO...DO", "WHILE...DO", "CASE...OF", "IF...THEN"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The WHILE loop: <code>WHILE condition DO ... END_WHILE;</code> keeps executing as long as condition is TRUE. Be careful — if the condition never becomes FALSE inside a PLC scan, it can cause a watchdog timeout. Use FOR loops when the iteration count is known."
+  },
+  {
+    cat: "ST", diff: "medium",
+    q: "In Structured Text, what is the purpose of the <code>CASE</code> statement?",
+    opts: [
+      "It declares a new data type",
+      "It selects one of several code blocks to execute based on the integer value of an expression — similar to a switch statement",
+      "It handles exceptions like try/catch",
+      "It defines a state machine step"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> CASE in ST: <code>CASE myVar OF 0: ...; 1: ...; ELSE: ...; END_CASE;</code>. It dispatches execution to the matching integer value. Very useful for implementing state machines, recipe selection, or mode control directly in ST without using SFC."
+  },
+  {
+    cat: "ST", diff: "medium",
+    q: "What is the output of this ST code if <code>Speed := 120.0</code> and <code>MaxSpeed := 100.0</code>?<br><br><code>IF Speed > MaxSpeed THEN<br>&nbsp;&nbsp;Alarm := TRUE;<br>ELSE<br>&nbsp;&nbsp;Alarm := FALSE;<br>END_IF;</code>",
+    opts: ["Alarm = FALSE", "Alarm = TRUE", "A compile error — you can't compare REAL values", "Alarm is undefined"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Since 120.0 > 100.0 is TRUE, the IF branch executes and sets Alarm := TRUE. This is a straightforward overspeed detection pattern common in conveyor and drive control at Michelin."
+  },
+  {
+    cat: "ST", diff: "medium",
+    q: "In ST, <code>FOR i := 1 TO 10 BY 2 DO</code> — how many times does the loop body execute?",
+    opts: ["10 times", "5 times (i = 1, 3, 5, 7, 9)", "2 times", "Infinite loop"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The BY 2 step means i increments by 2 each iteration: 1, 3, 5, 7, 9 — that's 5 iterations. When i would become 11, 11 > 10 so the loop exits. The BY clause defaults to 1 if omitted."
+  },
+  {
+    cat: "ST", diff: "hard",
+    q: "In IEC 61131-3 ST, what does calling a <strong>Function Block</strong> look like compared to calling a <strong>Function</strong>?",
+    opts: [
+      "They look identical — both use parentheses for arguments",
+      "FB instances are called by name with named parameters: <code>myTimer(IN:=start, PT:=T#5s);</code> then values read via <code>myTimer.Q</code>. Functions are called inline: <code>result := ABS(value);</code>",
+      "Function blocks use square brackets; functions use parentheses",
+      "Functions can only be called from LD, not ST"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> FBs are invoked by calling the instance with input parameters, then accessing output members separately. Functions return a value directly. Example: <code>timer1(IN:=RunCmd, PT:=T#3s); IF timer1.Q THEN ...</code> vs <code>absVal := ABS(-42);</code>"
+  },
+  {
+    cat: "ST", diff: "hard",
+    q: "What is the ST data type for a boolean variable that persists its value between PLC power cycles?",
+    opts: [
+      "BOOL with a <code>%M</code> address prefix (retentive bit)",
+      "RETAIN BOOL",
+      "PERSISTENT BOOL",
+      "Both A and B are correct methods depending on platform"
+    ],
+    ans: 3,
+    exp: "<strong>Correct.</strong> Retentive variables can be declared with the <code>RETAIN</code> keyword in variable declarations, or by placing them in retentive memory area (e.g., <code>%M</code> on Siemens, DB with retain flag). The exact method is platform-dependent. In IEC 61131-3 standard, <code>RETAIN</code> is the keyword."
+  },
+  {
+    cat: "ST", diff: "hard",
+    q: "Evaluate this ST expression — what is the value of <code>Result</code>?<br><br><code>Result := (3 + 4 * 2) / 5;</code>  (integer arithmetic)",
+    opts: ["2", "3", "14", "1"],
+    ans: 0,
+    exp: "<strong>Correct.</strong> Standard operator precedence: multiplication first → 4*2=8, then addition → 3+8=11, then division → 11/5. In integer arithmetic, 11 DIV 5 = 2 (floor). Remember: in ST, <code>/</code> on INTs is integer division. The result is 2."
+  },
+
+  // ─── INSTRUCTION LIST ─────────────────────────────────────
+  {
+    cat: "IL", diff: "easy",
+    q: "Instruction List (IL) is best described as:",
+    opts: [
+      "A graphical block-based language",
+      "A low-level, assembly-like text language where one instruction per line operates on an accumulator",
+      "A state-machine language",
+      "A high-level object-oriented language"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> IL is the PLC equivalent of assembly language. It uses an accumulator (current result register) and short mnemonics: LD (load), ST (store), AND, OR, ADD, etc. One instruction per line. Note: IL was deprecated in IEC 61131-3 Edition 3 (2013) but still appears in legacy systems."
+  },
+  {
+    cat: "IL", diff: "easy",
+    q: "In Instruction List, what does the <code>LD</code> mnemonic do?",
+    opts: [
+      "Loads a library module",
+      "Loads a value into the accumulator (current result)",
+      "Declares a local variable",
+      "Links to another program"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> <code>LD X</code> loads the value of variable X into the IL accumulator. All subsequent operations (AND, ADD, etc.) work on this accumulated value until it is stored or the instruction sequence changes it. It is the starting point of most IL sequences."
+  },
+  {
+    cat: "IL", diff: "medium",
+    q: "What does this IL sequence do?<br><br><code>LD  SensorA<br>AND SensorB<br>ST  Output1</code>",
+    opts: [
+      "Output1 = SensorA OR SensorB",
+      "Output1 = SensorA AND SensorB (both must be TRUE for Output1 to be TRUE)",
+      "Output1 = NOT(SensorA AND SensorB)",
+      "Output1 is set only if SensorA transitions from FALSE to TRUE"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> LD loads SensorA into accumulator. AND combines accumulator with SensorB (logical AND). ST stores the result to Output1. Equivalent LD ladder: SensorA NO contact in series with SensorB NO contact driving Output1 coil."
+  },
+  {
+    cat: "IL", diff: "medium",
+    q: "In IL, the modifier <code>N</code> (e.g., <code>ANDN</code>) means:",
+    opts: [
+      "Negate (invert) the operand before performing the operation",
+      "Non-blocking — execute next instruction immediately",
+      "Numeric — treat operand as integer",
+      "No-operation — skip next line"
+    ],
+    ans: 0,
+    exp: "<strong>Correct.</strong> The N modifier negates the operand. <code>ANDN X</code> = AND(NOT X). Similarly <code>ORN</code>, <code>LDN</code>. This is how you implement Normally Closed contacts in IL without a separate NOT instruction."
+  },
+  {
+    cat: "IL", diff: "hard",
+    q: "Why was Instruction List (IL) <strong>deprecated</strong> in IEC 61131-3 Edition 3 (2013)?",
+    opts: [
+      "It was too slow for modern PLCs",
+      "It could not handle analog variables",
+      "Structured Text provides equivalent or better functionality with superior readability, maintainability, and tool support",
+      "It was replaced by Sequential Function Chart for all use cases"
+    ],
+    ans: 2,
+    exp: "<strong>Correct.</strong> IL was designed in the early PLC era to match hardware constraints. ST covers the same use cases more readably. For new projects, ST is preferred. However, you may still encounter IL in legacy Siemens S5, older Allen-Bradley, or older Schneider PLCs — so familiarity matters for maintenance roles."
+  },
+
+  // ─── SEQUENTIAL FUNCTION CHART ────────────────────────────
+  {
+    cat: "SFC", diff: "easy",
+    q: "Sequential Function Chart (SFC) is based on which control theory concept?",
+    opts: ["PID control loops", "Petri nets / state machines", "Fourier signal analysis", "Recursive function calls"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> SFC is derived from Grafcet (French standard) and Petri net theory. The program is represented as a series of <em>steps</em> (states) connected by <em>transitions</em> (conditions to move between states). Ideal for sequential processes like production lines, filling stations, and robotic cells."
+  },
+  {
+    cat: "SFC", diff: "easy",
+    q: "In SFC, a <strong>Step</strong> represents:",
+    opts: [
+      "A conditional branch in the flow",
+      "A specific state of the process where defined actions are executed",
+      "A timer countdown",
+      "A subroutine call to an ST block"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A Step is a stable state of the automation sequence. While a step is active, its associated <em>actions</em> are executed (set outputs, call FBs, etc.). The step remains active until the following transition condition becomes TRUE, then the next step activates."
+  },
+  {
+    cat: "SFC", diff: "medium",
+    q: "In SFC, a <strong>Transition</strong> condition determines:",
+    opts: [
+      "What actions execute inside the current step",
+      "Whether the sequence progresses from one step to the next — it must be TRUE for the flow to advance",
+      "The priority of parallel sequences",
+      "The timer duration for the current step"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A transition is placed between steps and contains a condition (Boolean expression). When the preceding step is active AND the transition condition is TRUE, the sequence advances: the previous step deactivates and the next step activates. Transitions can be written in LD, ST, or FBD."
+  },
+  {
+    cat: "SFC", diff: "medium",
+    q: "What is a <strong>Divergence (AND-Split)</strong> in SFC?",
+    opts: [
+      "A branch where only one of several paths is followed based on which condition is TRUE first",
+      "A split where multiple parallel sequences all activate simultaneously",
+      "An error recovery path",
+      "A loop that repeats a step a fixed number of times"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> An AND-split (double horizontal line in SFC) activates multiple parallel branches simultaneously — all branches run at the same time. The corresponding AND-join waits for all branches to complete before advancing. This is the SFC way to model parallel process operations."
+  },
+  {
+    cat: "SFC", diff: "medium",
+    q: "The <strong>OR-Divergence (Selection Divergence)</strong> in SFC means:",
+    opts: [
+      "All parallel paths activate at the same time",
+      "Only one path is taken — the first whose transition condition evaluates TRUE (priority-based selection)",
+      "Both paths run, but only one affects outputs",
+      "The system waits for user input to select the path"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> An OR-divergence (single horizontal line) is an exclusive selection: only one of the available paths activates. Typically the leftmost TRUE transition wins (platform-specific priority). Used for recipe selection, mode changes, or error handling branches."
+  },
+  {
+    cat: "SFC", diff: "medium",
+    q: "In SFC, which <strong>Action Qualifier</strong> (N, S, R, P, L, D…) keeps an action active as long as the step is active?",
+    opts: ["S (Set)", "N (Non-stored)", "P (Pulse)", "L (Time-Limited)"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The <strong>N (Non-stored)</strong> qualifier means the action executes/remains active while the step is active, and stops when the step deactivates. <strong>S</strong> = latches the action on (needs an R to cancel). <strong>P</strong> = one-shot pulse on step activation. <strong>L</strong> = active for a limited time duration."
+  },
+  {
+    cat: "SFC", diff: "hard",
+    q: "What is the <strong>Initial Step</strong> in SFC and why is it important?",
+    opts: [
+      "The last step executed before a program stop",
+      "A special step (double-bordered square) that is active at program start — every SFC chart must have exactly one",
+      "A step that can only be activated by an external trigger, never by a transition",
+      "A step reserved for error handling routines"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The Initial Step (shown with double border) is the entry point of the SFC program — it is automatically active when the PLC starts or when the program initializes. Every SFC chart must have exactly one initial step. Forgetting it is a common programming error that causes the sequence to never start."
+  },
+  {
+    cat: "SFC", diff: "hard",
+    q: "In SFC, what is the risk of a <strong>deadlock</strong> and how is it typically avoided?",
+    opts: [
+      "A deadlock occurs when two timers have the same preset value; avoided by using unique PT values",
+      "A deadlock is when AND-convergence waits for branches that can never complete; avoided by ensuring all parallel branches can always reach their synchronizing transition or adding timeout steps",
+      "A deadlock means the PLC CPU runs at 100%; avoided by reducing scan time",
+      "Deadlocks only occur in OR-divergence; use AND-divergence instead"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> An SFC deadlock occurs when the program waits for a synchronization (AND-join) that can never complete because one branch is stuck (e.g., a sensor never fires). Mitigation: add timeout transitions in parallel branches, implement fault steps, and ensure all transition conditions can eventually become TRUE."
+  },
+
+  // ─── PLC FUNDAMENTALS / GENERAL ───────────────────────────
+  {
+    cat: "General", diff: "easy",
+    q: "IEC 61131-3 defines how many standard PLC programming languages?",
+    opts: ["3", "5", "7", "4"],
+    ans: 1,
+    exp: "<strong>Correct.</strong> IEC 61131-3 defines 5 languages: Ladder Diagram (LD), Function Block Diagram (FBD), Structured Text (ST), Instruction List (IL — deprecated in Ed.3), and Sequential Function Chart (SFC). Knowing all five and when to use each is essential for an automation engineer."
+  },
+  {
+    cat: "General", diff: "easy",
+    q: "What does <strong>OB1</strong> represent in Siemens STEP 7 / TIA Portal?",
+    opts: [
+      "The output byte 1 in the process image",
+      "Organization Block 1 — the main cyclic program block called every scan cycle",
+      "Object Buffer 1 — a data holding area",
+      "The first online backup of the program"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> In Siemens S7/TIA Portal, OB1 is the main cyclic Organization Block — it is called automatically by the operating system once per scan cycle. User logic starts here or is called from here. OB1 is the equivalent of the 'main program' in other PLC environments."
+  },
+  {
+    cat: "General", diff: "easy",
+    q: "What is the primary difference between a <strong>Function Block (FB)</strong> and a <strong>Function (FC)</strong> in Siemens TIA Portal?",
+    opts: [
+      "FBs are graphical only; FCs are text only",
+      "An FB has an associated instance data block (DB) that stores its state between calls; an FC has no static memory",
+      "FCs can call other FBs but FBs cannot call FCs",
+      "FBs run faster than FCs"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> In TIA Portal, every FB call requires an instance DB where the FB's static variables (including timer/counter states) are stored. FCs have no instance DB — they are stateless. This maps directly to the IEC 61131-3 distinction between Function Blocks and Functions."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "In automation, what does <strong>SCADA</strong> stand for and what is its role?",
+    opts: [
+      "Sequential Control And Data Acquisition — a PLC programming standard",
+      "Supervisory Control And Data Acquisition — a software system for monitoring, visualizing, and controlling industrial processes from a central point",
+      "Structured Code And Device Architecture — a Siemens-specific standard",
+      "Sensor Communication And Data Analysis — a fieldbus protocol"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> SCADA = Supervisory Control And Data Acquisition. It provides the HMI/visualization layer above PLCs — operators see process states, alarms, trends, and can send setpoints. Common platforms: Wonderware (AVEVA), Ignition, WinCC, FactoryTalk. Michelin uses these to monitor tire production lines."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "What is a <strong>fieldbus</strong> in industrial automation?",
+    opts: [
+      "A USB connection between a laptop and a PLC",
+      "A standardized digital communication network connecting PLCs, sensors, drives, and actuators on the plant floor",
+      "A wireless protocol used only for SCADA systems",
+      "A high-voltage power distribution bus in a control cabinet"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A fieldbus is an industrial digital communication protocol (vs. traditional analog 4-20mA). Examples: PROFIBUS, PROFINET, EtherNet/IP, DeviceNet, Modbus, EtherCAT. Fieldbuses reduce wiring, enable diagnostics, and allow bi-directional data exchange between PLCs and field devices."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "What is the purpose of a <strong>Watchdog Timer</strong> in a PLC?",
+    opts: [
+      "It synchronizes the PLC clock with an NTP server",
+      "It monitors the scan cycle time and triggers a fault/reset if a scan takes too long, preventing CPU lockup",
+      "It tracks how long each output has been energized",
+      "It counts production cycles for OEE calculations"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The watchdog timer ensures the PLC program doesn't hang. If the scan cycle exceeds the configured watchdog time (e.g., 150ms), the PLC goes to STOP/FAULT state and outputs are de-energized. Critical for safety — prevents a stuck program from leaving a machine in a dangerous state."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "In process control, what does <strong>4-20 mA</strong> signal represent and why is this range used?",
+    opts: [
+      "4 mA = minimum signal (0%), 20 mA = maximum signal (100%); 4 mA (not 0) allows detection of broken wire (0 mA = fault)",
+      "4 mA = digital FALSE, 20 mA = digital TRUE",
+      "4 mA drives solenoids, 20 mA drives servo motors",
+      "The range compensates for cable resistance — it's an AC signal"
+    ],
+    ans: 0,
+    exp: "<strong>Correct.</strong> The 4-20 mA standard is the industry analog signal range. 4 mA represents 0% of the measurement range, 20 mA represents 100%. The key advantage: a live zero of 4 mA means a broken or short-circuited wire (0 mA) is distinguishable from a real zero-value signal. This is wire-break detection."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "What does <strong>PROFINET</strong> offer over <strong>PROFIBUS</strong>?",
+    opts: [
+      "Lower cost hardware",
+      "Ethernet-based communication with higher bandwidth, real-time capability (IRT), and use of standard network infrastructure",
+      "Better support for long cable runs over 1 km",
+      "A wireless variant for mobile equipment"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> PROFINET is Siemens' Industrial Ethernet evolution of PROFIBUS. It runs on standard Ethernet hardware, supports higher data rates (100 Mbps+), isochronous real-time (IRT) for motion control, and network diagnostics. PROFIBUS is serial (RS-485, max 12 Mbps). PROFINET is the modern choice for new Siemens installations."
+  },
+  {
+    cat: "General", diff: "hard",
+    q: "What is <strong>Safety Integrity Level (SIL)</strong> in the context of IEC 62061 / IEC 61511?",
+    opts: [
+      "A measure of network communication reliability for fieldbuses",
+      "A discrete level (SIL 1–4) representing the required risk reduction factor of a safety function — higher SIL means more reliability and lower probability of dangerous failure on demand",
+      "A certification for PLC programming tools",
+      "A Siemens-specific standard for S7 F-CPUs"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> SIL quantifies the reliability of a safety instrumented function (SIF). SIL 1 = risk reduction 10–100×; SIL 2 = 100–1000×; SIL 3 = 1000–10,000×; SIL 4 = 10,000–100,000×. In tire manufacturing (high-pressure presses, etc.) SIL 2 is common. Relevant to safety PLC (F-CPU) programming."
+  },
+  {
+    cat: "General", diff: "hard",
+    q: "In a Siemens TIA Portal project, what is a <strong>Data Block (DB)</strong> and what are the two main types?",
+    opts: [
+      "A DB is a graphical ladder rung container. Types: Standard and Safety",
+      "A DB is a memory structure for storing data. Global DB: accessed by any block. Instance DB: automatically created for each FB call, stores the FB's static variables",
+      "A DB is a downloaded program backup. Types: Online DB and Offline DB",
+      "A DB stores HMI screen definitions. Types: Screen DB and Alarm DB"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Data Blocks are persistent data memory areas in S7/TIA. <strong>Global DBs</strong> store shared data (recipes, parameters, logging arrays) accessible from any OB/FC/FB. <strong>Instance DBs</strong> are auto-created when you call an FB — they store that FB instance's static variables (e.g., timer elapsed time). Understanding DBs is crucial for structured TIA Portal programming."
+  },
+  {
+    cat: "General", diff: "hard",
+    q: "What is the difference between <strong>Process Image Input (PII)</strong> and <strong>Process Image Output (PIQ)</strong> in a PLC?",
+    opts: [
+      "PII stores analog values; PIQ stores digital values",
+      "PII is a memory snapshot of all physical input states read at the start of the scan; PIQ accumulates output values computed during the scan and is written to physical outputs at the end",
+      "PII is the backup memory; PIQ is the active operating memory",
+      "PII runs in OB1; PIQ runs in OB35 (interrupt)"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> At the start of each scan, the PLC copies all physical input states into PII (consistent snapshot). During execution, the program reads from PII and writes results to PIQ. At the end of the scan, PIQ is copied to physical outputs. This ensures consistent data throughout one scan — the program always sees input states from the same moment."
+  },
+  {
+    cat: "General", diff: "hard",
+    q: "Explain the concept of <strong>OEE (Overall Equipment Effectiveness)</strong> and its three components.",
+    opts: [
+      "OEE = Quality × Throughput × Uptime, used to measure energy efficiency",
+      "OEE = Availability × Performance × Quality — a metric for how effectively manufacturing equipment is utilized (100% = perfect production)",
+      "OEE = MTBF / MTTR — a reliability metric for PLC hardware",
+      "OEE = Cycle time × Shift duration × Defect rate"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> OEE = Availability × Performance × Quality. <strong>Availability</strong>: actual run time vs. planned (downtime losses). <strong>Performance</strong>: actual speed vs. rated speed (speed losses). <strong>Quality</strong>: good parts vs. total parts (defect losses). World-class OEE is typically ≥85%. As a Michelin automation engineer, you'll be expected to design systems that improve OEE."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "What does <strong>EMERGENCY STOP</strong> (E-Stop) circuit design require per IEC 60204-1?",
+    opts: [
+      "E-Stop must be wired in software using PLC logic only",
+      "E-Stop must use hardwired safety relay or safety PLC with forced-guided contacts, direct-opening action, and must be NC (Normally Closed) in the safety circuit",
+      "E-Stop buttons can be wireless if response time is under 500ms",
+      "E-Stop only applies to motors above 22 kW"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Per IEC 60204-1 and EN ISO 13850, E-Stops must: use NC contacts (fail-safe on wire break), have direct-opening action (mechanically forced contacts — not spring-only), be hardwired (not software-only), and require manual reset. Safety relays (e.g., Pilz PNOZ, Siemens 3SK) implement this in a certified way. Critical for Michelin press safety."
+  },
+  {
+    cat: "General", diff: "easy",
+    q: "In the context of PLC memory addressing, what does <strong>%I0.0</strong> (IEC notation) represent?",
+    opts: [
+      "Memory bit 0 at address 0 in the data block",
+      "Physical digital input bit 0 of byte 0 — the first input channel",
+      "Output channel 0, module 0",
+      "A special diagnostic register"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> IEC 61131-3 addressing: %I = input, %Q = output, %M = memory (internal). %I0.0 = Input byte 0, bit 0 — the first digital input. %Q0.0 = first digital output. %MD100 = memory double word at address 100. Siemens uses I0.0 / Q0.0, Allen-Bradley uses different notation (I:0/0)."
+  },
+  {
+    cat: "General", diff: "medium",
+    q: "What is <strong>Modbus RTU</strong> and when is it typically used?",
+    opts: [
+      "A high-speed motion protocol for servo drives",
+      "A simple master-slave serial communication protocol (RS-485) widely used for connecting PLCs to drives, sensors, and simple field devices — especially on legacy or cost-sensitive equipment",
+      "A safety protocol for E-Stop integration",
+      "A Schneider Electric-specific I/O bus"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Modbus RTU is one of the oldest and most widely supported industrial protocols. It uses RS-485 physical layer, master-slave topology, and simple function codes (read/write holding registers, coils, input registers). Low cost, easy to implement. Still very common for drives (VFDs), energy meters, and simple sensors — you'll likely encounter it at Michelin."
+  },
+  {
+    cat: "General", diff: "hard",
+    q: "What is the role of a <strong>UPS (Uninterruptible Power Supply)</strong> in a PLC control cabinet, specifically regarding program retention?",
+    opts: [
+      "The UPS powers the safety relays when the E-Stop is pressed",
+      "The UPS maintains 24VDC to the PLC CPU and memory during power outages, preserving the program, retentive data, and enabling a controlled shutdown sequence",
+      "The UPS converts 480VAC to 24VDC for the I/O modules",
+      "The UPS is only required for SCADA servers, not PLCs"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A UPS provides power continuity during supply interruptions. For PLCs, this allows: program and retain data preservation, time for a controlled shutdown (home axes, close valves), alarm logging, and SCADA communications to continue briefly. Modern PLCs also have internal supercapacitors/batteries for RAM backup, but a cabinet UPS protects the whole system."
+  },
+];
+
+// ============================================================
+//  INTERVIEW QUESTION BANK  (50 questions)
+// ============================================================
+const INTERVIEW_QUESTIONS = [
+
+  // ─── VFD / DRIVES ────────────────────────────────────────
+  {
+    cat: "VFD", diff: "easy",
+    q: "What is the primary purpose of a <strong>Variable Frequency Drive (VFD)</strong>?",
+    opts: [
+      "To convert DC power to AC power for motors",
+      "To vary the frequency and voltage supplied to an AC induction motor, thereby controlling its speed and torque",
+      "To provide soft-start only — it cannot run continuously",
+      "To replace a contactor for on/off motor switching"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A VFD (also called an inverter or AC drive) rectifies AC to DC, then inverts it back to variable-frequency AC. By changing frequency (and proportionally voltage), it controls the motor's synchronous speed: N = 120f/P. Used at Michelin for conveyor speed control, extruder drives, mixers, and cooling fans."
+  },
+  {
+    cat: "VFD", diff: "easy",
+    q: "What does the <strong>Acceleration Ramp Time</strong> parameter in a VFD do?",
+    opts: [
+      "Sets the maximum motor speed in RPM",
+      "Defines the time the VFD takes to ramp the output frequency from 0 Hz to maximum frequency — limiting inrush current and mechanical shock",
+      "Sets the time delay before the VFD starts after a run command",
+      "Controls how long the motor runs before switching to low-speed mode"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The acceleration ramp prevents sudden mechanical shock on couplings, belts, and gearboxes, and limits current inrush. A typical setting might be 5–30 seconds depending on the load inertia. A matching Deceleration Ramp controls the stop time. Setting too fast on high-inertia loads can trip overcurrent protection."
+  },
+  {
+    cat: "VFD", diff: "medium",
+    q: "What is the key difference between <strong>V/Hz (Volts per Hertz)</strong> control and <strong>Vector (Field-Oriented) Control</strong>?",
+    opts: [
+      "V/Hz uses DC motors; Vector uses AC motors",
+      "V/Hz maintains a constant V/f ratio (open-loop, no encoder needed) — good for simple fans/pumps. Vector control independently regulates flux and torque using a motor model (closed-loop) — needed for precise speed/torque at low speeds",
+      "Vector control is slower but more energy efficient",
+      "There is no difference — both terms describe the same algorithm"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> V/Hz is simple and robust — ideal for centrifugal pumps/fans where load torque rises with speed. Vector (FOC) decouples flux and torque control, providing excellent dynamic response and torque at standstill — required for winding machines, precision conveyors, hoists, and extruder drives at Michelin."
+  },
+  {
+    cat: "VFD", diff: "medium",
+    q: "In a 3-phase <strong>480 VAC</strong> system, what is the approximate DC bus voltage inside a VFD after the rectifier?",
+    opts: ["480 VDC", "339 VDC", "678 VDC", "240 VDC"],
+    ans: 2,
+    exp: "<strong>Correct.</strong> A 3-phase diode bridge rectifier produces approximately: V_DC ≈ V_L-L × √2 × (3/π) ≈ 480 × 1.35 ≈ 648–680 VDC. Rule of thumb: DC bus ≈ 1.35 × line voltage. This is why VFD capacitors and IGBTs are rated 700–800 VDC minimum for a 480 VAC input. Knowing this helps when troubleshooting bus overvoltage faults."
+  },
+  {
+    cat: "VFD", diff: "medium",
+    q: "When is a <strong>braking resistor (dynamic braking)</strong> required on a VFD?",
+    opts: [
+      "Always — every VFD must have a braking resistor for safe operation",
+      "When the load has high inertia and must decelerate quickly — regenerative energy from the motor raises the DC bus voltage, the braking resistor dissipates this energy to prevent bus overvoltage trips",
+      "Only when the motor is larger than 75 kW",
+      "When the VFD output frequency exceeds 60 Hz"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> During fast deceleration, the motor acts as a generator and feeds energy back into the VFD DC bus. If the bus voltage rises above the trip threshold (~800 VDC for 480V systems), the VFD faults on overvoltage. A braking resistor (connected via a chopper transistor) dissipates this energy as heat. Alternatively, regenerative VFDs feed the energy back to the grid."
+  },
+  {
+    cat: "VFD", diff: "hard",
+    q: "What is the <strong>Safe Torque Off (STO)</strong> safety function in a modern VFD (IEC 61800-5-2)?",
+    opts: [
+      "A software parameter that limits maximum motor torque",
+      "A hardwired safety function that removes the gate drive signals to the IGBT inverter stage — the motor coasts to stop without physical contactor isolation, achieving SIL 2 / PLd",
+      "An emergency brake built into the motor shaft",
+      "A feature that reduces torque during overtemperature conditions"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> STO (defined in IEC 61800-5-2) cuts the IGBT gate signals — no torque can be generated even if the speed reference is present. The motor freewheels. STO is typically rated SIL 2 / PLd and is used instead of a main power contactor for faster, safer stopping in light guard or zone access scenarios. No energy is regenerated when STO is active."
+  },
+  {
+    cat: "VFD", diff: "hard",
+    q: "VFDs generate <strong>harmonic distortion</strong> on the supply network. What is the most effective mitigation method for large drives?",
+    opts: [
+      "Increasing the cable length between VFD and motor",
+      "Installing line reactors (chokes) or using an active front-end (AFE) regenerative rectifier which draws near-sinusoidal current",
+      "Running the VFD at fixed frequency only",
+      "Adding a braking resistor on the DC bus"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> VFDs with standard 6-pulse diode rectifiers inject 5th, 7th, 11th… harmonics (THD typically 30–50%). Mitigation options: 3% line reactors reduce THD to ~25%; 12-pulse or 18-pulse rectifiers; passive harmonic filters; or Active Front End (AFE) drives that maintain THD <5%. At Michelin plants with many large drives, harmonic management is critical for power quality and transformer life."
+  },
+
+  // ─── FUNCTIONAL SAFETY ────────────────────────────────────
+  {
+    cat: "Safety", diff: "easy",
+    q: "In ISO 13849-1, what does <strong>Performance Level (PL)</strong> measure?",
+    opts: [
+      "The maximum speed of a safety relay",
+      "The probability of a dangerous failure per hour of a safety-related control system function",
+      "The number of safety functions in a machine",
+      "The mechanical strength of a safety guard"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> PL (Performance Level) is expressed as a probability of dangerous failure per hour (PFHd). Five levels exist: PLa (lowest, PFHd ≥10⁻⁵) to PLe (highest, PFHd <10⁻⁸). Each safety function on a machine must meet a required PL (PLr) determined by risk assessment."
+  },
+  {
+    cat: "Safety", diff: "easy",
+    q: "Ranking from <strong>lowest to highest</strong> reliability, the ISO 13849 Performance Levels are:",
+    opts: [
+      "PL1, PL2, PL3, PL4, PL5",
+      "PLa, PLb, PLc, PLd, PLe",
+      "SIL1, SIL2, SIL3, SIL4",
+      "Cat B, Cat 1, Cat 2, Cat 3, Cat 4"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ISO 13849 uses PLa (lowest) through PLe (highest). PLe has PFHd < 10⁻⁸/hour — extremely reliable. For context, most E-Stop circuits targeting PLd require dual-channel architectures with monitoring. PL is often mapped to SIL: PLc ≈ SIL1, PLd ≈ SIL2, PLe ≈ SIL3."
+  },
+  {
+    cat: "Safety", diff: "medium",
+    q: "In ISO 13849, what is the key difference between <strong>Category 3</strong> and <strong>Category 4</strong> architecture?",
+    opts: [
+      "Category 4 requires three independent channels; Category 3 requires two",
+      "Both use dual channels, but Category 4 requires that a single fault is ALWAYS detected before or at the next safety demand (DC ≥99%), while Category 3 allows some undetected faults between demands (DC ≥90%)",
+      "Category 3 is for PLc; Category 4 is for PLa only",
+      "There is no difference — they are interchangeable"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Both Category 3 and 4 use redundant dual-channel designs. The distinction is Diagnostic Coverage (DC): Cat 3 = DC ≥ 90% (medium), Cat 4 = DC ≥ 99% (high) with frequent proof tests. Cat 4 also requires that each fault is detected before or at the next safety demand. Cat 4 + high MTTFd achieves PLe."
+  },
+  {
+    cat: "Safety", diff: "medium",
+    q: "How does a <strong>safety relay</strong> (e.g., Pilz PNOZ, Siemens 3SK) provide fail-safe operation?",
+    opts: [
+      "It runs faster than a standard relay — the higher speed prevents dangerous states",
+      "It uses forced-guided (mechanically linked) contacts so NO and NC contacts cannot both be closed simultaneously, enabling cross-monitoring and safe power removal if a contact welds",
+      "It communicates wirelessly to the PLC to confirm safe state",
+      "It uses software redundancy with two independent microcontrollers"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Safety relays use <strong>force-guided (positively guided) contacts</strong> per EN 50205. When a coil de-energizes, both NO and NC contacts move mechanically together — a welded NO contact will hold the NC contact open, which is detectable by the monitoring circuit. This prevents a single point of failure from causing an undetected dangerous state."
+  },
+  {
+    cat: "Safety", diff: "medium",
+    q: "Why is a <strong>two-channel (dual-channel)</strong> wiring architecture used for safety inputs like E-Stops and light curtains?",
+    opts: [
+      "To double the signal current for longer cable runs",
+      "To achieve redundancy — if one channel fails (e.g., contact welds closed), the second channel still opens the safety circuit. Cross-monitoring detects discrepancies between channels, achieving higher PL/SIL",
+      "Because PLCs cannot read a single digital input fast enough",
+      "It is only required for light curtains, not E-Stop buttons"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Dual-channel architecture ensures that a single failure (stuck contact, short-circuit) does not result in loss of the safety function. The safety relay or F-CPU monitors both channels: if one opens and the other doesn't within a coincidence time window (e.g., 500ms), a fault is detected and the safe state is maintained. This is the basis for Cat 3/4 architectures."
+  },
+  {
+    cat: "Safety", diff: "hard",
+    q: "In ISO 13849 PL calculation, what does <strong>MTTFd</strong> (Mean Time to Dangerous Failure) represent and how does it affect achievable PL?",
+    opts: [
+      "The time between scheduled safety relay inspections",
+      "The expected average time before a component fails in a dangerous way — higher MTTFd (years) means the safety system is more reliable, allowing higher PL to be achieved with fewer channels",
+      "The time a machine can run after an E-Stop before it reaches zero speed",
+      "The manufacturer's warranty period for safety components"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> MTTFd is expressed in years and is provided by component manufacturers (datasheets). Low MTTFd (3–10 years), medium (10–30 years), high (30–100 years). Combined with Category and DC, MTTFd feeds the ISO 13849-1 Annex K table to determine the achieved PL. Using components with high MTTFd directly improves achievable PL."
+  },
+  {
+    cat: "Safety", diff: "hard",
+    q: "A <strong>Safety PLC (Fail-Safe CPU, e.g., Siemens S7-1500F)</strong> differs from a standard PLC because:",
+    opts: [
+      "It runs at twice the CPU clock speed",
+      "It executes safety programs (F-programs) in a redundant, cross-checked manner internally, uses CRC on safety data, and is certified to IEC 62061 / ISO 13849 — a software fault in standard code cannot affect safety outputs",
+      "It has a built-in UPS that holds outputs for 10 seconds after power loss",
+      "Safety PLCs use a different IEC 61131-3 language subset"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Safety (F-) CPUs use dual internal processors with cross-comparison, bit-inversion tests, program flow monitoring, and CRC-checked safety I/O (PROFIsafe). The F-program is isolated from standard code — a crash in standard code does not affect safety functions. This architecture is certified to SIL 3 / PLe."
+  },
+  {
+    cat: "Safety", diff: "hard",
+    q: "ISO 12100 defines the <strong>3-step risk reduction hierarchy</strong> for machine safety. What is the correct order?",
+    opts: [
+      "1. Guards → 2. Warnings → 3. Inherently safe design",
+      "1. Inherently safe design → 2. Safeguarding / protective devices → 3. Information for use (warnings, training, PPE)",
+      "1. PPE → 2. Guards → 3. Eliminate the hazard",
+      "1. Risk assessment → 2. SIL calculation → 3. Safety relay installation"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ISO 12100's 3-step method (also called the Hierarchy of Controls for machinery): Step 1 = Inherently safe design (eliminate or reduce the hazard at source — most effective). Step 2 = Safeguarding and protective measures (guards, light curtains, safety relays — if hazard cannot be eliminated). Step 3 = Information for use (warning labels, procedures, PPE — last resort). Higher steps are always preferred."
+  },
+
+  // ─── HMI / SCADA ─────────────────────────────────────────
+  {
+    cat: "HMI_SCADA", diff: "easy",
+    q: "What is the primary purpose of an <strong>HMI (Human-Machine Interface)</strong> in an automation system?",
+    opts: [
+      "To program the PLC logic",
+      "To provide operators with a visual interface to monitor process states, acknowledge alarms, adjust setpoints, and control the machine without direct PLC programming access",
+      "To connect the PLC to the corporate IT network",
+      "To store the PLC program backup"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> HMIs (touchscreens, panel PCs) give operators a graphical view of the process — status, values, trends, and alarms. Engineers use them to adjust setpoints and recipes. They are distinct from SCADA (plant-wide) and from engineering workstations (for programming). At Michelin, HMIs control individual machines (extruders, assembly, curing presses)."
+  },
+  {
+    cat: "HMI_SCADA", diff: "easy",
+    q: "In SCADA, what is a <strong>'tag'</strong>?",
+    opts: [
+      "A physical label printed on a field device",
+      "A named data point that maps to a PLC memory address — it represents one variable (e.g., temperature, valve state) and is the fundamental data unit in SCADA",
+      "A version control label on a PLC program",
+      "An alarm category identifier"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A tag is the SCADA's logical name for a PLC variable (e.g., 'TIC101_PV' = Temperature Indicator Controller 101, Process Variable). Tags have data types, engineering units, scan rates, and alarm limits. SCADA licensing is often based on tag count. Tag databases must mirror PLC variable naming conventions — good naming conventions are critical."
+  },
+  {
+    cat: "HMI_SCADA", diff: "medium",
+    q: "ISA-18.2 is the standard for alarm management. What is <strong>alarm rationalization</strong>?",
+    opts: [
+      "Automatically deleting old alarms from the historian",
+      "A systematic review process for each alarm to confirm it requires operator action, has a defined response procedure, is not a duplicate, and has correct priority and setpoint — eliminating nuisance alarms",
+      "Setting alarms to trigger only during day shifts",
+      "Converting all alarms from analog to digital"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ISA-18.2 alarm rationalization documents every alarm in a Master Alarm Database: what condition triggers it, consequence if ignored, operator response, and priority (Critical/High/Medium/Low). A well-rationalized system avoids 'alarm floods' — hundreds of alarms firing simultaneously (common in poorly designed SCADA). Michelin plants aim for <1 alarm per 10 minutes per operator."
+  },
+  {
+    cat: "HMI_SCADA", diff: "medium",
+    q: "What is <strong>OPC-UA (Unified Architecture)</strong> and what key advantage does it offer over classic OPC-DA?",
+    opts: [
+      "OPC-UA is a wireless variant of OPC designed for mobile devices",
+      "OPC-UA is a platform-independent, service-oriented communication standard with built-in security (encryption, authentication) and an information model — unlike OPC-DA which was Windows COM/DCOM-based and limited to local networks",
+      "OPC-UA only works with Siemens PLCs",
+      "OPC-UA is a database format for historian data storage"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> OPC Classic (DA/HDA/AE) required Windows and COM/DCOM — a maintenance and security headache. OPC-UA runs on any OS (Linux, embedded), uses TCP/IP, has built-in TLS encryption and certificate-based authentication, and supports a rich information model (metadata, methods, events). It is the Industry 4.0 standard for vertical integration (PLC→MES→ERP)."
+  },
+  {
+    cat: "HMI_SCADA", diff: "hard",
+    q: "The <strong>ISA-101 HMI Design Philosophy</strong> promotes 'High-Performance HMIs'. What is the core principle?",
+    opts: [
+      "Use bright colors and animations to attract operator attention to all process changes",
+      "Use a predominantly grey background with limited color (color reserved only for abnormal states), simple graphics, and context-relevant trend displays — reducing cognitive load and allowing operators to detect abnormal conditions faster",
+      "Maximize information density on every screen to reduce navigation steps",
+      "Use 3D process simulations for all equipment graphics"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ISA-101 / EEMUA 201 high-performance HMI: gray backgrounds (not black or white), color used sparingly for alarms only (green=normal adds no value), simple P&ID-like schematics, analog bar graphs for key process variables, trend charts always visible. Studies show operators detect abnormal situations significantly faster on high-performance HMIs vs. color-heavy 'Christmas tree' displays."
+  },
+  {
+    cat: "HMI_SCADA", diff: "hard",
+    q: "What is a <strong>SCADA historian</strong> and how does it differ from a standard SQL database for storing process data?",
+    opts: [
+      "A historian is identical to SQL Server — it just stores data in tables",
+      "A historian is a time-series database optimized for high-speed storage of process data (thousands of tags at 1-second resolution), using compression algorithms (swinging door, exception) to store only significant value changes — far more efficient than SQL for time-series",
+      "A historian only stores alarm events, not analog values",
+      "A historian is a backup copy of the HMI screen configurations"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Historians (OSIsoft PI, Aveva Historian, Ignition Historian) use time-series compression — only storing data when values change beyond a deadband. A plant with 10,000 tags at 1-second resolution generates enormous data; compression reduces this 10–50×. Historians enable process analysis, SPC, downtime investigations, and feed MES/analytics systems."
+  },
+
+  // ─── ROBOTICS ─────────────────────────────────────────────
+  {
+    cat: "Robotics", diff: "easy",
+    q: "What is the <strong>TCP (Tool Center Point)</strong> of an industrial robot?",
+    opts: [
+      "The robot's main control computer location",
+      "The defined reference point at the tip of the robot's end-effector (tool) — all robot positions and paths are programmed relative to this point",
+      "The center of the robot's base mounting flange",
+      "The geometric center of the robot's full work envelope"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> TCP is the origin point of the tool coordinate frame, typically at the tip of a gripper, weld gun, or dispenser. The robot controller uses TCP data (offset from the flange) to calculate inverse kinematics and generate accurate paths. Incorrect TCP calibration causes positional errors, collisions, and quality defects. TCP calibration is the first step after tool changes."
+  },
+  {
+    cat: "Robotics", diff: "easy",
+    q: "An articulated industrial robot described as <strong>'6-DOF'</strong> means:",
+    opts: [
+      "It can lift up to 6 tonnes",
+      "It has 6 Degrees of Freedom — 6 rotary joints (axes) allowing the TCP to reach any position and orientation within the work envelope",
+      "It runs at 6 meters/second maximum",
+      "It uses 6 motors in a parallel kinematic configuration"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> 6 DOF (Degrees of Freedom) = 6 independent rotary joints. This provides full spatial mobility: 3 DOF for TCP position (X, Y, Z) and 3 DOF for TCP orientation (roll, pitch, yaw). Less than 6 axes restricts reachable orientations. Many robots also have a 7th axis (linear track) for extended reach."
+  },
+  {
+    cat: "Robotics", diff: "medium",
+    q: "How does a <strong>collaborative robot (cobot)</strong> differ from a traditional industrial robot in terms of safety approach?",
+    opts: [
+      "Cobots use plastic joints instead of metal, making them inherently safer",
+      "Cobots are designed per ISO/TS 15066 to work alongside humans without traditional safety fencing — using force/torque sensing, speed/separation monitoring, power & force limiting to stop safely on human contact. Traditional robots require hard guarding",
+      "Cobots run at the same speed but are smaller",
+      "There is no safety difference — both require identical guarding"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> ISO/TS 15066 defines four collaborative operation modes: Safety-Rated Monitored Stop, Hand Guiding, Speed & Separation Monitoring (SSM), and Power & Force Limiting (PFL). Cobots (e.g., Universal Robots, FANUC CRX) use force/torque sensors to detect contact and stop within milliseconds. Risk assessment is still mandatory — 'cobot' does not automatically mean 'fence-free'."
+  },
+  {
+    cat: "Robotics", diff: "medium",
+    q: "A robot's <strong>work envelope</strong> is important for safety cell design because:",
+    opts: [
+      "It determines the robot's power consumption",
+      "It defines the 3D volume the robot and its tool can physically reach — safety fencing, light curtains, and floor markings must be placed outside this volume to prevent collisions with personnel or equipment",
+      "It sets the maximum payload the robot can handle",
+      "It is only relevant for painting robots, not assembly robots"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The work envelope (reachable space) varies by robot model — it's shown in the datasheet as a 2D cross-section. Safety cells must account for the maximum robot reach + tool length + payload swing radius. Under ISO 10218-2, the safeguarded space must encompass all hazardous motion. Ignoring the full envelope is a common and dangerous design error."
+  },
+  {
+    cat: "Robotics", diff: "hard",
+    q: "What are the main robot programming languages and their associated robot brands?",
+    opts: [
+      "Python (ABB), Java (KUKA), C++ (FANUC)",
+      "RAPID (ABB), KRL — KUKA Robot Language (KUKA), Karel (FANUC), VAL3 (Stäubli), Inform (Yaskawa/Motoman)",
+      "STEP 7 (ABB), TIA Portal (KUKA), Studio 5000 (FANUC)",
+      "All major robots use IEC 61131-3 ST exclusively"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Each major brand has its own proprietary language: ABB uses RAPID, KUKA uses KRL, FANUC uses Karel, Stäubli uses VAL3, Yaskawa/Motoman uses Inform/JBI. All share common concepts: move instructions (MoveJ, MoveL, MoveC), I/O commands, subroutines, and interrupt routines. Knowing one makes learning others faster. OEM offline programming tools (RobotStudio, KUKA.Sim) reduce commissioning time."
+  },
+  {
+    cat: "Robotics", diff: "hard",
+    q: "Under <strong>ISO 10218-1/2</strong>, what is a <strong>Safety-Rated Monitored Stop</strong>?",
+    opts: [
+      "A mechanical brake that stops the robot within 50ms",
+      "A collaborative operation mode where the robot stops and holds position when a person enters the collaborative workspace — it can resume automatically when the person leaves, without requiring a manual restart",
+      "The standard E-Stop function that requires manual restart",
+      "A software speed limiter that caps the robot at 250mm/s in collaboration zones"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Safety-Rated Monitored Stop (SRMS) — one of 4 ISO/TS 15066 modes — allows the robot to stop when a person enters the monitored zone and automatically resume when the person leaves (if no hazardous energy). Unlike a traditional E-Stop (Category 0 or 1 stop requiring manual restart), SRMS maintains position and resumes the task. Used with safety area scanners or safety mats."
+  },
+
+  // ─── PROJECT ENGINEERING ──────────────────────────────────
+  {
+    cat: "Project", diff: "easy",
+    q: "What is a <strong>Factory Acceptance Test (FAT)</strong> in an automation project?",
+    opts: [
+      "A final test performed on the installed machine at the customer's site",
+      "A formal test performed at the machine builder's facility before shipment — verifying the system meets the specification using simulated I/O, before the customer accepts delivery",
+      "An annual compliance audit of the factory's safety systems",
+      "A software unit test run by the PLC programmer"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> FAT is conducted at the OEM/integrator's workshop before the machine ships to Michelin's plant. The customer (Michelin engineer) witnesses testing against the Functional Specification: all I/O checked, sequences simulated, alarms verified, safety functions tested. FAT issues must be resolved before shipping. FAT reduces on-site commissioning risk significantly."
+  },
+  {
+    cat: "Project", diff: "easy",
+    q: "What is a <strong>Site Acceptance Test (SAT)</strong> and what makes it different from a FAT?",
+    opts: [
+      "SAT is the same as FAT but uses a different test checklist",
+      "SAT is performed after installation at the customer's site with real utilities, real I/O wiring, and actual process materials — verifying the complete installed system meets specification under real conditions",
+      "SAT is a vendor's internal quality test before FAT",
+      "SAT only tests electrical wiring, not software logic"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> SAT follows FAT and installation. It tests the machine with real 480VAC power, real compressed air, real materials (e.g., rubber compound at Michelin), and real operator interfaces. SAT uncovers issues that couldn't be tested in the workshop: real sensor positions, network latency, actual process behaviour. Successful SAT triggers project handover and warranty start."
+  },
+  {
+    cat: "Project", diff: "medium",
+    q: "What information does a <strong>P&ID (Piping and Instrumentation Diagram)</strong> contain?",
+    opts: [
+      "Only the physical layout of pipes and their diameters",
+      "Process flow, all instrumentation (sensors, transmitters, analyzers), control valves, piping, equipment (tanks, vessels, heat exchangers), control loops with tag numbers, and interconnections — the definitive reference for process control design",
+      "The PLC wiring diagram showing I/O connections",
+      "The project schedule and milestones"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> P&IDs (per ISA 5.1 / ISO 10628) show every instrument and its tag number (e.g., FIC-101 = Flow Indicating Controller), control valves, interlocks, and how signals connect to the control system. P&IDs are the bridge between process engineering and automation design. As an automation engineer at Michelin, you'll read P&IDs to understand what to control and how interlocks work."
+  },
+  {
+    cat: "Project", diff: "medium",
+    q: "What is the difference between a <strong>Functional Specification (FS)</strong> and a <strong>Design Specification (DS)</strong>?",
+    opts: [
+      "They are the same document with different names",
+      "FS defines WHAT the system must do (user/process requirements, sequences, interlocks) — independent of how it will be implemented. DS defines HOW it will be built (PLC model, I/O list, software architecture, HMI screens)",
+      "FS is written by the customer; DS is written by the PLC programmer only",
+      "DS comes before FS in the project lifecycle"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> FS (Functional Specification) = requirements document: 'The curing press must complete a cure cycle of X minutes at Y bar pressure with Z°C temperature'. DS (Design Specification / Detailed Design) = technical solution: 'Siemens S7-1500, PROFINET I/O, Ladder program in OB1, TON timer T#5m, analog input module SM 531…'. FS is approved first; DS is derived from it. Both are version-controlled and form the basis for FAT."
+  },
+  {
+    cat: "Project", diff: "medium",
+    q: "What are the key activities in <strong>commissioning</strong> an automated system at site?",
+    opts: [
+      "Writing PLC code, ordering parts, and training operators",
+      "Loop checks (verifying each I/O signal end-to-end), power-on checks, sequence testing in manual/jog mode, interlock verification, safety function testing, PID tuning, operator training, and SAT sign-off",
+      "Only running the FAT test scripts again at site",
+      "Installing the PLC hardware and downloading the program"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Commissioning is a structured process: 1) Cold loop checks (confirm every sensor/actuator is wired to the correct I/O point), 2) Power-on checks (correct voltages, no faults), 3) Manual/jog mode testing (each actuator individually), 4) Automatic sequence testing (step through the program), 5) Safety function verification (E-stops, light curtains, STO), 6) PID tuning, 7) Production trials, 8) SAT sign-off and handover."
+  },
+  {
+    cat: "Project", diff: "medium",
+    q: "What is an <strong>FMEA (Failure Mode and Effects Analysis)</strong> and how is it used in automation design?",
+    opts: [
+      "A financial risk analysis tool for project budgets",
+      "A structured methodology to identify potential failure modes of components, assess their effects and severity, and determine appropriate design mitigations or monitoring — used to improve reliability and safety of automation systems",
+      "A quality test for manufactured tire products",
+      "A type of PLC diagnostic report"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> FMEA (specifically P-FMEA = Process FMEA, or D-FMEA = Design FMEA) systematically asks: 'What can fail? What is the effect? How likely? How detectable?' Each failure mode gets a Risk Priority Number (RPN = Severity × Occurrence × Detection). High-RPN items drive design changes or added diagnostics. Michelin uses FMEA as part of their APQP-like process improvement methodology."
+  },
+  {
+    cat: "Project", diff: "hard",
+    q: "What is a <strong>HAZOP (Hazard and Operability Study)</strong> and when is it required?",
+    opts: [
+      "A financial cost-benefit analysis for automation projects",
+      "A structured, team-based risk identification technique that uses guide words (MORE OF, LESS OF, NO, REVERSE, OTHER THAN…) applied to process parameters to systematically identify hazardous deviations and their causes — typically required for new chemical/process plants per IEC 61511",
+      "A type of SAT test for pressure equipment",
+      "A PLC code review methodology"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> HAZOP uses guide words (e.g., 'MORE pressure than intended' — cause: valve fails open; effect: vessel rupture; safeguard: relief valve + high-pressure alarm). It identifies Safety Instrumented Functions (SIFs) that need SIL assessment. Required by IEC 61511 for process industries. At Michelin, HAZOPs apply to steam systems, autoclave presses, and solvent handling equipment."
+  },
+  {
+    cat: "Project", diff: "hard",
+    q: "What does <strong>Management of Change (MOC)</strong> mean for live production automation at Michelin?",
+    opts: [
+      "Updating the organization chart when engineers are reassigned",
+      "A formal documented process required before any modification to production PLC code, HMI, or safety systems — including risk assessment, backup of current program, approval workflow, test plan, and rollback procedure — to prevent unintended consequences in live production",
+      "A weekly meeting to review production KPIs",
+      "The process of updating the SCADA server software version"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> MOC is critical: changing a timer value, I/O address, or adding a new sequence in a live plant can cause production stops, equipment damage, or safety incidents. MOC requires: document the change and reason, risk assessment, backup the current program version, approval from production/safety/maintenance, defined test steps, post-change verification, and a rollback plan. Many serious industrial accidents have resulted from undocumented 'small' changes."
+  },
+
+  // ─── INSTRUMENTATION ──────────────────────────────────────
+  {
+    cat: "Instruments", diff: "easy",
+    q: "What is the key difference between a <strong>thermocouple</strong> and an <strong>RTD (Pt100/Pt1000)</strong> temperature sensor?",
+    opts: [
+      "Thermocouples measure temperature; RTDs measure humidity",
+      "Thermocouples generate a small voltage based on the Seebeck effect (fast, wide range, -200°C to +1800°C, less accurate). RTDs measure resistance change of platinum wire (slower, narrower range up to ~850°C, more accurate and stable)",
+      "RTDs are only used outdoors; thermocouples are only indoors",
+      "Thermocouples require 24VDC power; RTDs generate their own power"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Thermocouple (TC): generates millivolt signal, needs cold-junction compensation, fast response, suited for extreme temperatures (furnaces, presses). RTD (Resistance Temperature Detector, Pt100/Pt1000): resistance changes predictably with temperature (Pt100 = 100Ω at 0°C), requires excitation current, more accurate (±0.1°C vs ±1-2°C for TC), better long-term stability. At Michelin curing presses: both are used depending on range and accuracy requirements."
+  },
+  {
+    cat: "Instruments", diff: "easy",
+    q: "What is the purpose of an <strong>encoder</strong> mounted on a motor or machine axis?",
+    opts: [
+      "To measure motor temperature",
+      "To measure shaft position and/or speed by generating digital pulses — providing feedback to the PLC or servo drive for accurate position control, speed monitoring, and synchronization",
+      "To control motor current directly",
+      "To communicate between two PLCs over a serial bus"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Encoders are fundamental to motion control. Rotary encoders convert shaft rotation to electrical pulses. They feed back to servo drives (closed-loop speed/position control) and PLCs (conveyor tracking, roll diameter calculation, synchronization). Linear encoders measure linear position. At Michelin, encoders are critical on winding/unwinding stations, calenders, and extruder screw positions."
+  },
+  {
+    cat: "Instruments", diff: "medium",
+    q: "What is the key difference between an <strong>incremental encoder</strong> and an <strong>absolute encoder</strong>?",
+    opts: [
+      "Incremental encoders are faster; absolute encoders are slower",
+      "Incremental encoders output pulses (count from a reference) — position is lost on power-off and requires homing. Absolute encoders output a unique code for every shaft position and retain position through power cycles without homing",
+      "Absolute encoders only work with Siemens drives",
+      "There is no functional difference — both provide identical position data"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Incremental: outputs A/B quadrature pulses, requires a homing sequence at startup to establish reference. Simple and cost-effective. Absolute: each position has a unique digital code (Gray code, SSI, BiSS, EnDat). No homing needed — critical for safety (hoists, presses where finding zero before moving is unacceptable or dangerous). Single-turn vs. multi-turn variants exist."
+  },
+  {
+    cat: "Instruments", diff: "medium",
+    q: "What can an <strong>inductive proximity sensor</strong> detect vs a <strong>capacitive proximity sensor</strong>?",
+    opts: [
+      "Inductive detects any object; capacitive detects only metals",
+      "Inductive detects metallic objects only (eddy current principle, no contact needed). Capacitive detects any material with a dielectric constant different from air — including plastics, liquids, rubber, and powders",
+      "Both sensors detect identical materials",
+      "Inductive detects position; capacitive detects color"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Inductive sensors detect the presence of metal by sensing changes in an oscillating electromagnetic field (eddy currents). Non-contact, very reliable, immune to dust and oil. Capacitive sensors detect any material change — useful for level detection in tanks (water, rubber compound), detecting non-metallic objects on conveyors. At Michelin: inductive for metal part detection, capacitive for rubber compound level sensing."
+  },
+  {
+    cat: "Instruments", diff: "medium",
+    q: "In pressure measurement, what is the difference between <strong>gauge pressure</strong> and <strong>absolute pressure</strong>?",
+    opts: [
+      "Gauge pressure is measured in bar; absolute pressure is measured in PSI",
+      "Gauge pressure is measured relative to atmospheric pressure (zero = atmosphere, can be negative for vacuum). Absolute pressure is measured relative to perfect vacuum (zero = no molecules, always positive). Absolute = Gauge + Atmospheric (~1.013 bar)",
+      "Gauge pressure is for liquids; absolute pressure is for gases",
+      "They are the same measurement with different unit scales"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Example: a tire inflated to 2.5 bar gauge (barg) is at 2.5 + 1.013 ≈ 3.5 bar absolute (bara). Gauge is used for most industrial applications (hydraulics, pneumatics, process). Absolute is used where atmospheric variation matters (altitude-sensitive processes, vacuum applications, steam tables). Michelin curing press steam pressure instruments use gauge pressure."
+  },
+  {
+    cat: "Instruments", diff: "hard",
+    q: "What is the <strong>HART (Highway Addressable Remote Transducer)</strong> protocol and what unique capability does it provide?",
+    opts: [
+      "A high-speed Ethernet protocol for connecting instruments to SCADA",
+      "HART superimposes a digital FSK signal (1200/2200 Hz) on top of the standard 4-20mA analog loop — the analog signal carries the primary process value while the digital overlay simultaneously carries device diagnostics, configuration, and secondary variables without interrupting the analog signal",
+      "A wireless instrument protocol using 2.4 GHz radio",
+      "A Modbus variant specifically for pressure transmitters"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> HART is unique: it uses the existing 4-20mA wiring to carry both analog process value AND digital communication simultaneously. A HART communicator (handheld or SCADA via HART modem) can read/write transmitter configuration, access diagnostic data, and read secondary variables (e.g., sensor temperature alongside pressure) — all without disconnecting the analog loop. Widely used in process plants for smart transmitter management."
+  },
+
+  // ─── INDUSTRIAL NETWORKS ─────────────────────────────────
+  {
+    cat: "Networks", diff: "easy",
+    q: "What is <strong>EtherNet/IP</strong> and which PLC vendor primarily champions it?",
+    opts: [
+      "A Siemens-developed protocol based on PROFINET",
+      "An industrial Ethernet protocol developed by Rockwell Automation (Allen-Bradley) and managed by ODVA — it uses standard TCP/IP and UDP with the Common Industrial Protocol (CIP) application layer. Primarily used with Allen-Bradley (CompactLogix, ControlLogix) PLCs",
+      "A wireless Ethernet protocol for mobile HMI panels",
+      "An older serial protocol equivalent to Modbus RTU"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> EtherNet/IP (EIP) runs CIP over standard Ethernet hardware. Allen-Bradley PLCs, PowerFlex drives, and Point I/O use it. It supports both explicit messaging (TCP, configuration/reads on demand) and implicit messaging (UDP, cyclic I/O data). Comparable to PROFINET in Siemens world. Michelin plants in North America heavily use Allen-Bradley/EtherNet/IP."
+  },
+  {
+    cat: "Networks", diff: "medium",
+    q: "In PROFINET, what is the difference between <strong>RT (Real-Time)</strong> and <strong>IRT (Isochronous Real-Time)</strong>?",
+    opts: [
+      "RT is for Siemens PLCs; IRT is for third-party devices",
+      "PROFINET RT uses standard Ethernet scheduling — cycle times ~1–10ms, suitable for standard I/O. IRT uses hardware-synchronized time slots (ASIC-based) — cycle times <1ms (down to 31.25µs), required for synchronised multi-axis motion control",
+      "IRT requires fiber-optic cables; RT works on copper",
+      "There is no performance difference — RT and IRT are marketing terms"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> PROFINET RT is sufficient for most I/O (conveyors, valves, sensors). PROFINET IRT provides hardware-timestamped, jitter-free (< 1µs) communication — essential for coordinated servo motion (e.g., Siemens S120 multi-axis drives in a calender or tire building machine). IRT requires IRT-capable switches and ASIC-based devices. Standard switches cannot handle IRT."
+  },
+  {
+    cat: "Networks", diff: "medium",
+    q: "What makes <strong>OPC-UA</strong> the preferred protocol for <strong>Industry 4.0 vertical integration</strong>?",
+    opts: [
+      "It is faster than all other protocols at 10 Gbps",
+      "OPC-UA provides platform-independent communication, a semantic information model (not just values but meaning/context), built-in security (TLS, certificates), and pub/sub capability — enabling PLC→MES→ERP→Cloud integration without middleware",
+      "It replaces fieldbus protocols like PROFINET entirely",
+      "OPC-UA is only for connecting SCADA to databases"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> OPC-UA's information model means data carries context: not just '72.3' but 'Temperature/Extruder1/Zone3/ProcessValue in °C'. This enables systems to auto-discover what data means without manual configuration. Companion specifications (e.g., OPC-UA for Machinery, for Robotics) standardize data models across vendors. Michelin uses OPC-UA to connect plant PLCs to MES and analytics platforms."
+  },
+  {
+    cat: "Networks", diff: "hard",
+    q: "In OT/IT network convergence, what is a <strong>DMZ (Demilitarized Zone)</strong> and why is it used?",
+    opts: [
+      "A wireless dead zone around sensitive equipment to prevent interference",
+      "A network segment placed between the OT (plant floor) and IT (corporate) networks — hosting shared services (historian, MES interface, SCADA server) so that IT systems can access plant data without having direct network access to PLCs and safety systems",
+      "A Siemens term for the PROFINET network segment",
+      "A backup power zone in the control room"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> The Purdue Model (ISA-99/IEC 62443) defines 5 levels. A DMZ at Level 3.5 prevents IT traffic (Level 4+) from reaching OT devices (Level 1-2) directly. Data historians and MES servers sit in the DMZ — they pull data from OT and push to IT. Firewalls on both sides enforce rules. This architecture protects PLCs from cyberattacks originating on the corporate network (as happened in the Triton/Industroyer malware attacks)."
+  },
+  {
+    cat: "Networks", diff: "hard",
+    q: "What is the <strong>Media Redundancy Protocol (MRP)</strong> in PROFINET and what problem does it solve?",
+    opts: [
+      "MRP compresses media files stored on the SCADA server",
+      "MRP enables PROFINET devices to be connected in a ring topology — if a cable or switch fails, MRP reconfigures the ring to a line topology within <200ms, providing network redundancy without duplicate hardware on each device",
+      "MRP is a wireless failover protocol for PROFINET",
+      "MRP is used to load-balance traffic across multiple PROFINET controllers"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Standard Ethernet has no loop tolerance (causes broadcast storms). MRP allows PROFINET rings: one 'ring manager' port blocks one segment (prevents loops). On cable/switch failure, the blocked port opens and the ring reconfigures in <200ms (typically <30ms with HSR). This provides network redundancy for critical production lines without complex dual-star topologies. Common in Michelin production line architectures."
+  },
+
+  // ─── INDUSTRY 4.0 ─────────────────────────────────────────
+  {
+    cat: "Industry40", diff: "easy",
+    q: "What is a <strong>Manufacturing Execution System (MES)</strong> and where does it sit in the automation hierarchy?",
+    opts: [
+      "A SCADA system for monitoring a single machine",
+      "An information system between ERP (Level 4) and the control layer (Level 2) — it manages production orders, tracks WIP (Work In Progress), collects actual production data (OEE, quality, downtime), and provides paperless work instructions",
+      "A PLC programming environment for Siemens PLCs",
+      "A cybersecurity firewall between OT and IT networks"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Per ISA-95 (Purdue Model), MES sits at Level 3 (Manufacturing Operations). It receives production orders from ERP (SAP, Level 4), dispatches them to machines, tracks actual output vs plan, captures quality data, manages genealogy/traceability, and reports KPIs. At Michelin, MES connects to tire building machines, curing presses, and inspection stations to ensure each tire can be traced throughout production."
+  },
+  {
+    cat: "Industry40", diff: "medium",
+    q: "What is a <strong>digital twin</strong> in industrial manufacturing?",
+    opts: [
+      "A backup copy of the PLC program stored on a USB drive",
+      "A virtual, real-time synchronized model of a physical asset (machine, production line, or factory) that mirrors actual operating data — used for simulation, predictive analysis, process optimization, and remote monitoring without risking the physical system",
+      "A second identical PLC used as a hot standby",
+      "A 3D CAD model of equipment used only for design visualization"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A digital twin goes beyond a static CAD model — it receives live sensor data and reflects the current state of the physical twin. Applications at Michelin: simulate new recipes before running on production machines, predict equipment failures using physics-based models, optimize cure cycle parameters, and train operators in a virtual environment. Siemens' Digital Industries and Dassault Systèmes provide platforms used in tire manufacturing."
+  },
+  {
+    cat: "Industry40", diff: "medium",
+    q: "What is <strong>predictive maintenance</strong> and how does it differ from <strong>preventive maintenance</strong>?",
+    opts: [
+      "They are the same — both replace parts on a fixed schedule",
+      "Preventive maintenance replaces parts on a fixed time schedule regardless of condition. Predictive maintenance uses real-time sensor data (vibration, temperature, current signature) and analytics to detect degradation patterns and schedule maintenance only when actually needed — reducing unplanned downtime and unnecessary replacements",
+      "Predictive maintenance only works on motors; preventive works on all equipment",
+      "Predictive maintenance is more expensive and less reliable than preventive"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> Preventive = calendar-based (change bearings every 6 months). Predictive = condition-based (change bearings when vibration RMS > threshold). Predictive maintenance technologies: vibration analysis (FFT for bearing frequencies), motor current signature analysis, infrared thermography, oil analysis. Michelin uses IIoT sensors on mixers, extruders, and calender bearings to extend component life and reduce unplanned stops."
+  },
+  {
+    cat: "Industry40", diff: "hard",
+    q: "What is <strong>edge computing</strong> in an IIoT context and why is it used instead of sending all data to the cloud?",
+    opts: [
+      "Edge computing is computing performed on mobile devices at the edge of the WiFi coverage area",
+      "Edge computing processes data locally on or near the production machine (edge device/gateway) — filtering, aggregating, and analysing data before sending only relevant insights to the cloud, reducing bandwidth, latency, and cloud storage costs while enabling real-time local decisions",
+      "Edge computing is a backup cloud server physically located inside the factory",
+      "Edge computing only applies to AI/ML workloads, not automation"
+    ],
+    ans: 1,
+    exp: "<strong>Correct.</strong> A 100-machine plant with 1,000 sensors each at 100Hz generates terabytes/day — impractical and expensive to stream raw to cloud. Edge devices (e.g., Siemens Industrial Edge, Moxa, Advantech gateways) run local analytics: anomaly detection, OEE calculation, quality SPC — sending only alerts and summaries to the cloud. This also maintains functionality during internet outages. Critical for Michelin's smart factory initiatives."
+  }
+];
+
+// ============================================================
+//  APP STATE
+// ============================================================
+let state = {
+  mode: 'all',
+  section: 'plc',
+  questions: [],
+  current: 0,
+  score: 0,
+  wrong: 0,
+  skipped: 0,
+  answers: [],
+  startTime: null,
+  elapsed: 0,
+  timerInterval: null,
+  answered: false
+};
+
+// ── Section switcher ────────────────────────────────────────
+function switchSection(sec) {
+  state.section = sec;
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(sec === 'plc' ? 'tabPLC' : 'tabInterview').classList.add('active');
+  document.getElementById(sec === 'plc' ? 'panelPLC' : 'panelInterview').classList.add('active');
+  // reset mode to all for the chosen section
+  state.mode = sec === 'plc' ? 'all' : 'iall';
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById(sec === 'plc' ? 'modeAll' : 'modeIAll').classList.add('selected');
+}
+
+// ── Mode selection ──────────────────────────────────────────
+function selectMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  const ids = {
+    all:'modeAll', LD:'modeLD', FBD:'modeFBD', ST:'modeST', SFC:'modeSFC', General:'modeGeneral',
+    iall:'modeIAll', VFD:'modeVFD', Safety:'modeSafety', HMI_SCADA:'modeHMI',
+    Robotics:'modeRobotics', Project:'modeProject', Instruments:'modeInstruments',
+    Networks:'modeNetworks', Industry40:'modeInd40'
+  };
+  if (ids[mode]) document.getElementById(ids[mode]).classList.add('selected');
+}
+
+function startQuiz() {
+  const isInterview = state.section === 'interview';
+  const bank = isInterview ? INTERVIEW_QUESTIONS : ALL_QUESTIONS;
+  let pool;
+  if (state.mode === 'all' || state.mode === 'iall') {
+    pool = [...bank];
+  } else {
+    pool = bank.filter(q => q.cat === state.mode);
+  }
+
+  // shuffle
+  pool = pool.sort(() => Math.random() - 0.5);
+  state.questions = pool;
+  state.current = 0;
+  state.score = 0;
+  state.wrong = 0;
+  state.skipped = 0;
+  state.answers = [];
+  state.answered = false;
+  state.startTime = Date.now();
+  state.elapsed = 0;
+
+  showScreen('quizScreen');
+  document.getElementById('timerBox').style.display = 'block';
+  document.getElementById('scorePill').style.display = 'flex';
+
+  startTimer();
+  renderQuestion();
+}
+
+// ── Timer ───────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+    const m = String(Math.floor(state.elapsed / 60)).padStart(2,'0');
+    const s = String(state.elapsed % 60).padStart(2,'0');
+    document.getElementById('timerBox').textContent = `${m}:${s}`;
+  }, 500);
+}
+
+// ── Render question ─────────────────────────────────────────
+function renderQuestion() {
+  const total = state.questions.length;
+  if (state.current >= total) { endQuiz(); return; }
+
+  const q = state.questions[state.current];
+  state.answered = false;
+
+  // Progress
+  const pct = (state.current / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${state.current + 1} / ${total}`;
+
+  // Build card HTML
+  const letters = ['A','B','C','D'];
+  const optsHtml = q.opts.map((opt, i) =>
+    `<div class="option" id="opt${i}" onclick="selectAnswer(${i})">
+       <span class="option-letter">${letters[i]}</span>
+       <span>${opt}</span>
+     </div>`
+  ).join('');
+
+  document.getElementById('questionArea').innerHTML = `
+    <div class="question-card" id="qCard">
+      <div class="q-meta">
+        <span class="q-cat">${q.cat}</span>
+        <span class="q-diff ${q.diff}">${q.diff}</span>
+        <span class="q-number">Q${state.current + 1}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="explanation">${q.exp}</div>
+    </div>
+  `;
+
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('skipBtn').disabled = false;
+  updateScorePill();
+}
+
+function selectAnswer(i) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const isCorrect = (i === q.ans);
+
+  // Style options
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.classList.add('disabled');
+    if (idx === q.ans) el.classList.add('correct');
+    else if (idx === i && !isCorrect) el.classList.add('wrong');
+  });
+
+  // Show explanation
+  document.getElementById('explanation').classList.add('visible');
+
+  // Record
+  if (isCorrect) state.score++;
+  else state.wrong++;
+  state.answers.push({ q, chosen: i, correct: isCorrect });
+
+  updateScorePill();
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('skipBtn').disabled = true;
+}
+
+function nextQuestion() {
+  state.current++;
+  renderQuestion();
+}
+
+function skipQuestion() {
+  const q = state.questions[state.current];
+  state.skipped++;
+  state.answers.push({ q, chosen: -1, correct: false });
+  state.current++;
+  renderQuestion();
+}
+
+function updateScorePill() {
+  document.getElementById('scoreCorrect').textContent = state.score;
+  document.getElementById('scoreWrong').textContent = state.wrong;
+}
+
+// ── End quiz ────────────────────────────────────────────────
+function endQuiz() {
+  clearInterval(state.timerInterval);
+  document.getElementById('timerBox').style.display = 'none';
+  document.getElementById('scorePill').style.display = 'none';
+
+  const total = state.questions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  document.getElementById('finalPct').textContent = pct + '%';
+  document.getElementById('finalScore').textContent = `${state.score}/${total}`;
+  document.getElementById('statCorrect').textContent = state.score;
+  document.getElementById('statWrong').textContent = state.wrong;
+  document.getElementById('statTime').textContent = fmtTime(state.elapsed);
+
+  // Grade
+  let msg, sub;
+  if (pct >= 90)      { msg = '🏆 Excellent! Interview Ready'; sub = 'Outstanding performance. You have deep PLC knowledge — walk into Michelin with confidence.'; }
+  else if (pct >= 75) { msg = '💪 Strong Performance'; sub = 'Good foundation. Review the topics you missed and you\'ll be well prepared for Michelin.'; }
+  else if (pct >= 60) { msg = '📚 Solid Progress'; sub = 'Focus on the missed categories below. More practice on those topics before the interview.'; }
+  else                { msg = '🔧 Keep Studying'; sub = 'Review the IEC 61131-3 standard and practice each language. You\'ve got time to improve!'; }
+  document.getElementById('gradeMsg').textContent = msg;
+  document.getElementById('gradeSub').textContent = sub;
+
+  // Category breakdown
+  const cats = {};
+  state.answers.forEach(a => {
+    const c = a.q.cat;
+    if (!cats[c]) cats[c] = { right: 0, total: 0 };
+    cats[c].total++;
+    if (a.correct) cats[c].right++;
+  });
+  const colors = {
+    LD:'#3498db', FBD:'#9b59b6', ST:'#2ecc71', IL:'#e67e22', SFC:'#e74c3c', General:'#1abc9c',
+    VFD:'#f39c12', Safety:'#e74c3c', HMI_SCADA:'#3498db', Robotics:'#9b59b6',
+    Project:'#27ae60', Instruments:'#1abc9c', Networks:'#2980b9', Industry40:'#8e44ad'
+  };
+  let catHtml = '<h3>Performance by Category</h3>';
+  Object.keys(cats).forEach(c => {
+    const p = cats[c].total ? Math.round(cats[c].right / cats[c].total * 100) : 0;
+    catHtml += `
+      <div class="cat-row">
+        <span class="name" style="color:${colors[c]||'#718096'}">${c}</span>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${p}%;background:${colors[c]||'#718096'}"></div></div>
+        <span class="pct">${p}%</span>
+      </div>`;
+  });
+  document.getElementById('catBreakdown').innerHTML = catHtml;
+
+  // Review wrong answers
+  const wrong = state.answers.filter(a => !a.correct);
+  let revHtml = '';
+  if (wrong.length > 0) {
+    revHtml = `<h3>Review Incorrect Answers (${wrong.length})</h3>`;
+    wrong.forEach(a => {
+      const letters = ['A','B','C','D'];
+      const yourAns = a.chosen >= 0 ? `Your answer: ${letters[a.chosen]}. ${a.q.opts[a.chosen]}` : 'Skipped';
+      revHtml += `
+        <div class="review-item">
+          <div class="ri-q">${a.q.q.replace(/<[^>]+>/g,'')}</div>
+          <div class="ri-a">${yourAns}</div>
+          <div class="ri-correct">✓ Correct: ${letters[a.q.ans]}. ${a.q.opts[a.q.ans]}</div>
+        </div>`;
+    });
+  }
+  document.getElementById('reviewList').innerHTML = revHtml;
+
+  showScreen('resultsScreen');
+}
+
+function fmtTime(s) {
+  if (s < 60) return s + 's';
+  return Math.floor(s/60) + 'm ' + (s%60) + 's';
+}
+
+function restartQuiz() { startQuiz(); }
+function goHome() {
+  showScreen('startScreen');
+  document.getElementById('timerBox').style.display = 'none';
+  document.getElementById('scorePill').style.display = 'none';
+  clearInterval(state.timerInterval);
+  // Restore the correct section panel
+  switchSection(state.section);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
